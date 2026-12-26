@@ -4,7 +4,7 @@
 # Nothing is shown and nothing outside the work folder is changed. Wine is not Windows: sound, file windows and looks need a real one.
 paf=$(readlink -f "$1") work=$(readlink -f "$2"); shift 2
 here=$(dirname "$(readlink -f "$0")") id=AudioBookStudioPortable
-[ $# -gt 0 ] || set -- add skip pieces old tags encoders unknown play
+[ $# -gt 0 ] || set -- add skip pieces old tags encoders unknown play start
 export PATH="${WINE:-$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/files/bin}:$PATH"
 command -v wine > /dev/null || { echo "Wine not found (set WINE=/folder)"; exit 1; }
 export WINEPREFIX=$work/wine WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml,winemenubuilder.exe=" SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software
@@ -14,7 +14,7 @@ say() { if [ "$1" = 0 ]; then echo "ok    $2"; else echo "FAIL  $2"; bad=1; fi; 
 mkdir -p "$WINEPREFIX"
 [ -d "$C/PortableApps" ] || { timeout 90 wine wineboot -u; timeout 20 wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d null /f; mkdir -p "$C/PortableApps"; } > /dev/null 2>&1
 rm -rf "$app" "$C/t" "$C/books"; mkdir -p "$C/t"
-[ -d "$work/books/shelf" ] || bash "$here/books.sh" "$work/books"
+[ -f "$work/books/old.audiobook" ] || bash "$here/books.sh" "$work/books"
 cp -rL "$work/books" "$C/books"; sed -i 's#"path": "[^"]*/shelf/#"path": "C:/books/shelf/#g' "$C/books/old.audiobook"
 install() { timeout 90 wine "$paf" '/DESTINATION=C:\PortableApps\' /SILENT=true > /dev/null 2>&1; }
 

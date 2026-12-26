@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 id=io.github.hojokaiser.AudioBookStudio
 export VERSION=${VERSION:-$(date +%Y.%m.%d.%H.%M)}
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio-build
-tools=$HOME/.cache/lumacast-build/appimage-tools
+tools=$(realpath -m ../../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
 P=$PWD D=$(cd .. && pwd)/dist
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p "$D" "$cache"

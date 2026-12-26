@@ -5,7 +5,8 @@
 exe=$(readlink -f "$1") work=$(readlink -f "$2"); shift 2
 here=$(dirname "$(readlink -f "$0")") root=$(dirname "$(dirname "$(dirname "$(readlink -f "$0")")")")
 [ $# -gt 0 ] || set -- $(cd "$here" && ls *.txt | sed 's/\.txt$//')
-[ -d "$work/books/shelf" ] || bash "$here/books.sh" "$work/books"
+[ -f "$work/books/old.audiobook" ] || # made last, so the set is complete
+    bash "$here/books.sh" "$work/books"
 one() {
     n=$1 d=$work/$1; rm -rf "$d"; mkdir -p "$d/data" "$d/out"
     sed "s#@BOOKS@#$work/books#g; s#@OUT@#$d/out#g" "$here/$n.txt" > "$d/$n.txt"; cd "$d"

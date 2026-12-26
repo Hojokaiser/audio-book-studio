@@ -1,0 +1,14 @@
+# The opening screen: the way to the website, also with the mouse over the code, and beside the buttons in the smallest window.
+sleep 200
+expect Make an audiobook
+expect Buy me a coffee
+expect Download
+move [Scan it with your phone, or click to open the website]
+sleep 100
+shot start.bmp
+size 980x560
+sleep 200
+expect Buy me a coffee
+expect Download
+expect Choose audio files
+shot small.bmp

@@ -66,6 +66,7 @@ empty_page :: proc(r: kit.Rect) {
 	x := r.x + (r.w - a - b - 10) / 2
 	if kit.button({x, y + 134, a, 40}, "Add a folder", .Folder, .Main) do add_books(true)
 	if kit.button({x + a + 10, y + 134, b, 40}, "Choose audio files", .Plus) do add_books(false)
+	site_corner(r)
 }
 
 // The panel makes the page narrower. It waits until a click, a drag or a double click is over, so nothing moves under the mouse.

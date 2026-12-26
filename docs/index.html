@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Book Studio</title>
+<meta name="description" content="Turn a folder of audio files into one audiobook with chapters, tags and a cover. Free and open source, for Linux and Windows.">
+<meta property="og:title" content="Audio Book Studio">
+<meta property="og:description" content="Turn a folder of audio files into one audiobook with chapters, tags and a cover.">
+<meta property="og:image" content="https://hojokaiser.github.io/audio-book-studio/page/share.jpg">
+<meta name="theme-color" content="#17172b">
+<link rel="icon" href="page/icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#17172b;--card:#2a2a49;--line:#ffffff1f;--ink:#f4f3fa;--soft:#b9b7cc;--amber:#ffb84d;--good:#3cc98c;--plum:#40305e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(36px,5.4vw,66px);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:13em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.12;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h3{font-size:20px;line-height:1.3}
+p{max-width:60ch}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid #7f8cff;outline-offset:3px;border-radius:4px}
+.soft{color:var(--soft)}
+/* every band locks into the one above, like the pieces in the app */
+.band{position:relative;padding:clamp(64px,8vw,112px) max(5vw,18px);background:var(--c,var(--bg))}
+.band::before{content:"";position:absolute;top:-1px;left:max(9vw,34px);width:60px;height:30px;border-radius:0 0 30px 30px;background:var(--above,var(--bg))}
+.in{max-width:1160px;margin:auto}
+nav{display:flex;align-items:center;gap:26px;padding:16px 0}
+nav b{display:flex;align-items:center;gap:11px;font-size:18px;margin-right:auto}
+nav a{text-decoration:none;font-size:15px;padding:10px 0}nav a:hover{text-decoration:underline}
+header{padding:0 max(5vw,18px) clamp(56px,7vw,96px)}
+.intro{display:grid;gap:22px;padding:clamp(32px,5vw,72px) 0 clamp(36px,4vw,56px)}
+.intro p{font-size:clamp(18px,1.6vw,21px)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:10px;background:var(--amber);color:#231a05;font:700 16px system-ui,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#ffc874}
+.btn.alt{background:var(--card);color:var(--ink)}.btn.alt:hover{background:#343459}
+.shot{border-radius:12px;border:1px solid var(--line);box-shadow:0 30px 80px #0008}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px 60px;align-items:center}
+.txt{display:grid;gap:18px}
+ol.how{list-style:none;padding:0;margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;counter-reset:n}
+.how li{counter-increment:n;border-top:4px solid var(--amber);padding-top:16px;display:grid;gap:6px;align-content:start}
+.how h3::before{content:counter(n) ". "}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.file{background:#1f1f38;border-radius:14px;padding:26px;display:grid;gap:12px;grid-template-rows:auto 1fr auto}
+.file .btn{justify-self:start;margin-top:8px}
+.file small{color:var(--soft);font-size:14px}
+.note{margin-top:28px}
+.phone{display:none;margin-top:24px}
+.coffee{--c:var(--amber);color:#231a05}
+.coffee .btn{background:#231a05;color:#fff}.coffee .btn:hover{background:#43340f}
+footer{font-size:15px;color:var(--soft);display:grid;gap:12px}footer p{max-width:90ch}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.files{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}nav .x{display:none}}
+@media(max-width:520px){ol.how{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
+@media(pointer:coarse) and (max-width:900px){.phone{display:grid;gap:12px;justify-items:start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <nav aria-label="Main"><b><img src="page/icon.svg" width="36" height="36" alt="">Audio Book Studio</b><a class="x" href="#how">How it works</a><a href="#download">Download</a><a class="coffee-link" href="#coffee" hidden>Coffee</a><a class="x" href="https://github.com/Hojokaiser/audio-book-studio">GitHub</a></nav>
+  <div class="intro">
+    <h1>A folder of audio files becomes one audiobook</h1>
+    <p class="soft">With chapters, tags and a cover. Drag files together like puzzle pieces, and the sound is copied untouched wherever that is possible.</p>
+    <div class="btns"><a class="btn" href="#download">Download</a><a class="btn alt" href="https://github.com/Hojokaiser/audio-book-studio">Source code</a></div>
+  </div>
+  <img class="shot" src="page/flow.webp" width="2400" height="1360" alt="Flow: five files on the left, connected to three chapters on the right. The middle chapter is made of three pieces that lock together.">
+</div></header>
+
+<main>
+<section class="band" style="--c:var(--plum)" id="how"><div class="in">
+  <h2>From folder to finished book</h2>
+  <ol class="how">
+    <li><h3>Add books</h3><p>Choose a folder. Each folder inside it becomes a book of its own.</p></li>
+    <li><h3>Search the tags</h3><p>Title, author, reader, cover and chapter names, found online by title. No login.</p></li>
+    <li><h3>Fit the chapters</h3><p>Join several files into one chapter, or divide a long file into many.</p></li>
+    <li><h3>Export</h3><p>One file per book, or a whole trilogy in one. M4B, MP3, Opus or FLAC.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" style="--above:var(--plum)"><div class="in two">
+  <div class="txt"><h2>It only converts what it has to</h2>
+    <p class="soft">Every file shows what it is now and what it will become. If one file in a book is different, only that one is converted. The others keep their original sound.</p>
+    <p class="soft">Your own files are never changed.</p></div>
+  <img class="shot" src="page/files.webp" width="2400" height="1360" loading="lazy" alt="The file list: three books, with nine files left as they are and one to be converted">
+</div></section>
+
+<section class="band" style="--c:#101020" id="download"><div class="in">
+  <h2>Download</h2>
+  <p class="soft" style="margin-top:14px">Test version 2026.12.26.15.31. Free, without ads or an account.</p>
+  <div class="files">
+    <div class="file"><h3>Windows, portable</h3><p class="soft">For the <a href="https://portableapps.com/">PortableApps.com</a> menu or a USB stick. Windows may warn about an unknown publisher, because the file is not signed.</p><a class="btn" href="https://github.com/Hojokaiser/audio-book-studio/releases/download/v2026.12.26.15.31/AudioBookStudioPortable_2026.12.26.15.31_English.paf.exe">Download .paf.exe</a><small>53 MB</small></div>
+    <div class="file"><h3>Linux, AppImage</h3><p class="soft">One file, nothing to install. Allow it to run in its properties, then double-click it.</p><a class="btn" href="https://github.com/Hojokaiser/audio-book-studio/releases/download/v2026.12.26.15.31/AudioBookStudio-2026.12.26.15.31-linux-x86_64.AppImage">Download AppImage</a><small>73 MB</small></div>
+    <div class="file"><h3>Linux, Flatpak</h3><p class="soft">Open it with your software centre. The Freedesktop runtime is added if it is missing.</p><a class="btn" href="https://github.com/Hojokaiser/audio-book-studio/releases/download/v2026.12.26.15.31/AudioBookStudio-2026.12.26.15.31.flatpak">Download Flatpak</a><small>3 MB, plus the runtime</small></div>
+  </div>
+  <div class="phone"><p>The app runs on a computer. Send this page there:</p><button class="btn alt" id="share" type="button">Send the link</button></div>
+  <p class="soft note">The Windows version has been tested with Wine, not yet on a real Windows PC. If something does not work, please <a href="https://github.com/Hojokaiser/audio-book-studio/issues">report it</a>. <a href="https://github.com/Hojokaiser/audio-book-studio/releases">All versions and checksums</a></p>
+</div></section>
+
+<section class="band coffee" style="--above:#101020" id="coffee" hidden><div class="in txt">
+  <h2>Buy me a coffee</h2>
+  <p>Audio Book Studio is free and stays free. If it saved you an evening, a coffee helps me keep working on it.</p>
+  <div class="btns"><a class="btn" id="coffee-button" href="">Buy me a coffee</a></div>
+</div></section>
+</main>
+
+<footer class="band" id="end" style="--above:#101020"><div class="in txt">
+  <p>Free software under the <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/LICENSE">GNU GPL, version 3 or later</a>, without warranty. <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/licenses/README.md">What is inside</a></p>
+  <p>The book search uses Audible, LibriVox, MusicBrainz and Open Library. Audio Book Studio is not connected to any of them, nor to PortableApps.com.</p>
+</div></footer>
+<script>
+document.getElementById("share").onclick = async e => {
+  const url = "https://hojokaiser.github.io/audio-book-studio/";
+  try {
+    if (navigator.share) await navigator.share({title: "Audio Book Studio", url});
+    else { await navigator.clipboard.writeText(url); e.target.textContent = "Link copied"; }
+  } catch {}
+};
+</script>
+</body>
+</html>

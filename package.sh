@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 id=io.github.hojokaiser.AudioBookStudio
 V=${VERSION:-$(date +%Y.%m.%d.%H.%M)}
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio-build
-tools=$HOME/.cache/lumacast-build/appimage-tools
+tools=$(realpath -m ../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p dist "$cache"
 [ $# -gt 0 ] || set -- flatpak appimage windows

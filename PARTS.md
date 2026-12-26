@@ -23,6 +23,7 @@ People download one program. Inside are a small start program and these parts, e
 | `lookup-window` | Editions: The list of editions with their covers | `lookup_view` |
 | `encoder-window` | Encoder setup: Choosing your own fdkaac or exhale | `encoder_view` |
 | `export-window` | Export: Where the books go, and progress of every file | `export` |
+| `website` | Website: The buttons and code that lead to the website | `site_view` |
 | `player` | Player: Listening to files and chapters | `player` |
 | `files` | Files: Adding files, opening and saving projects | `files`, `dialogs` |
 | `messages` | Messages: Questions, short messages and background work | `modals` |
@@ -122,3 +123,9 @@ Rules for the source: `core` never uses the views or the kit. A variable that se
 So for Flatpak and the Store, a fix in export is already a small download.
 
 The Python edition has no updates of single parts for the AppImage. The Odin edition does, for the AppImage and the PortableApps.com version.
+
+## Website
+
+The pages are in `docs/`; GitHub shows them at https://hojokaiser.github.io/audio-book-studio/ after every push. `packaging/site.py version <version>` sets the
+download links after a release, `packaging/site.py coffee <address>` shows the coffee section. The app only knows the address of the
+website (`SITE` in `site_view.odin`), so none of this needs a new version of the app. If the address itself changes, run `packaging/qr.py`.

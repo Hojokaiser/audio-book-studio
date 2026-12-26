@@ -2,6 +2,8 @@
 
 Joins audio files into one audiobook with chapters, tags and a cover.
 
+**[Website and downloads](https://hojokaiser.github.io/audio-book-studio/)**
+
 Start it from the package you downloaded. There are two editions with the same project files: the newer one in `odin/`
 (Odin, own immediate-mode interface) and the first one (Python and GTK), which starts with `./audio-book-studio`.
 
