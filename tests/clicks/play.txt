@@ -1,0 +1,16 @@
+# Listening: the time moves on (without a loudspeaker), and closing works.
+load @BOOKS@/shelf/The Lost Lighthouse
+wait
+click Skip these steps
+click Flow
+sleep 200
+dclick #1 01 Opening.mp3
+expect Start chapter here
+sleep 2500
+shot play.bmp
+click Start chapter here
+expect New chapter at
+key Escape
+click [Close player]
+sleep 200
+absent Start chapter here

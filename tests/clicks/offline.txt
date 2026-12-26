@@ -1,0 +1,21 @@
+# Without internet the search says so, and everything else works.
+load @BOOKS@/shelf/The Lost Lighthouse
+wait
+click Continue: search the tags
+sleep 300
+wait
+sleep 200
+expect The search did not work
+expect Audible: no connection
+shot o1.bmp
+click Continue: the flow
+sleep 200
+expect How many chapters does it have?
+click Close
+sleep 100
+absent How many chapters does it have?
+click Set up chapters
+sleep 100
+expect This many chapters
+absent #2 This many chapters
+key Escape

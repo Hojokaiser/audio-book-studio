@@ -1,0 +1,77 @@
+# Without searching: export right from the list. Then bins, undo, search box, folding, pieces, tags of each book.
+load @BOOKS@/shelf
+wait
+click Skip these steps
+answer @OUT@
+click Export books
+wait
+sleep 200
+expect 3 books saved
+shot s-export.bmp
+click Back to the files
+sleep 100
+expect File per book
+answer @OUT@
+click Export books
+sleep 200
+expect Replace 3 files?
+click Cancel
+click Find a file, folder or chapter
+type storm
+sleep 200
+expect 2 of 10 files
+click [Show everything]
+click (fold Book 2: The Lost Lighthouse)
+sleep 200
+expect 02 The Storm part 1.mp3
+click (bin 02 The Storm part 1.mp3)
+sleep 200
+absent (bin 02 The Storm part 1.mp3)
+click Undo
+sleep 200
+expect 02 The Storm part 1.mp3
+click (bin Book 1: Home Waters)
+sleep 200
+absent (bin Book 1: Home Waters)
+expect Book 1: The Lost Lighthouse
+click Undo
+click Flow
+sleep 200
+expect 03 Part.m4a
+click (fold Book 1: Home Waters)
+sleep 200
+absent 03 Part.m4a
+click (plus 02 The Storm part 1)
+sleep 300
+shot s-flow.bmp
+project flow.json
+click (gear Book 2: The Lost Lighthouse)
+sleep 200
+expect Encoding of this book
+shot s-gear.bmp
+click Tags
+sleep 200
+click [The next book]
+sleep 200
+shot s-tags.bmp
+click Files
+click Clear
+click Clear books, the files stay
+sleep 200
+absent Book 1:
+click [Undo (Ctrl+Z)]
+click (bin all books)
+sleep 200
+expect Make an audiobook
+shot s-empty.bmp
+click Undo
+sleep 300
+shot s-back.bmp
+project back.json
+click Done
+sleep 200
+expect Book 3: Treasure Island
+answer @OUT@/save
+key ctrl+s
+sleep 300
+expect Project saved

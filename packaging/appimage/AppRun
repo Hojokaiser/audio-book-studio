@@ -1,0 +1,16 @@
+#!/bin/sh
+# Audio Book Studio AppImage: runs the bundled Python with the bundled libraries (glibc included),
+# so it does not depend on what the distribution has. The AppImage runtime sets APPDIR.
+here="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+export APPDIR="$here"
+export PATH="$here/tools:$PATH"                 # ffmpeg and ffprobe
+export PYTHONHOME="$here" PYTHONDONTWRITEBYTECODE=1
+export GI_TYPELIB_PATH="$here/lib/girepository-1.0" GIO_MODULE_DIR="$here/lib/gio-none" GIO_USE_VFS=local
+export GST_PLUGIN_SYSTEM_PATH_1_0="$here/lib/gstreamer-1.0" GST_PLUGIN_PATH_1_0= GST_REGISTRY_FORK=no
+export GST_REGISTRY_1_0="${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio/gst-registry.bin"
+mkdir -p "${GST_REGISTRY_1_0%/*}"
+export GSETTINGS_SCHEMA_DIR="$here/share/glib-2.0/schemas" XDG_DATA_DIRS="$here/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XKB_CONFIG_ROOT="$here/share/xkb" XLOCALEDIR="$here/share/x11-locale" FONTCONFIG_FILE="$here/etc/fonts/fonts.conf"
+# Draw without the GPU: no graphics drivers to carry, works with every GPU.
+export GSK_RENDERER=cairo GDK_DISABLE=gl,vulkan
+exec "$here/lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$here/lib" "$here/bin/python3" "$here/app/start.py" "$@"

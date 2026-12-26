@@ -1,0 +1,10 @@
+# made by the build scripts
+dist/
+AudioBookStudio-*/
+odin/bin/
+odin/build/
+__pycache__/
+*.pyc
+# never public
+*.key
+*.pem

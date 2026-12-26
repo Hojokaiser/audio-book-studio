@@ -1,0 +1,35 @@
+# Puzzle pieces: plus, reorder, pull out, fit in between, to another chapter.
+load @BOOKS@/pz/The Lost Lighthouse
+wait
+click Skip these steps
+click Flow
+sleep 200
+click (plus 02 The Storm part 1)
+expect 2 parts
+expect (piece 03 The Storm part 2.mp3 0)
+click (plus 02 The Storm part 1)
+expect 3 parts
+sleep 300
+shot z1.bmp
+drag (piece 04 The Storm part 3.mp3 0) -> (piece 02 The Storm part 1.mp3 0)
+sleep 300
+project z2.json
+key ctrl+z
+expect 3 parts
+move (piece 03 The Storm part 2.mp3 0)
+press
+nudge
+move 630,640
+idle
+release
+expect is a chapter of its own now
+key ctrl+z
+sleep 200
+drag (dot 05 Morning.mp3 0) -> (piece 03 The Storm part 2.mp3 0)
+sleep 300
+expect 4 parts
+shot z4.bmp
+drag (piece 05 Morning.mp3 0) -> 01 Opening
+sleep 200
+project z5.json
+expect 3 parts

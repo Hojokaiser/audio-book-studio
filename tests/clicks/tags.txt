@@ -1,0 +1,42 @@
+# Tags by hand, own tags, cover, undo, names of all chapters at once, export.
+load @BOOKS@/shelf/The Lost Lighthouse
+wait
+click Skip these steps
+click Tags
+answer @BOOKS@/cover.png
+click Choose picture…
+sleep 100
+move Narrator
+wheel -20
+sleep 200
+click Add a tag
+sleep 100
+wheel -20
+sleep 200
+move #1 Name
+press
+release
+type ASIN
+key Tab
+type B00
+sleep 100
+shot t1.bmp
+key ctrl+z
+key ctrl+shift+z
+click Flow
+click Names
+sleep 100
+key ctrl+a
+type Eins
+key Return
+type Zwei
+click Apply
+expect Zwei
+answer @OUT@/tags
+click Export book
+wait
+expect Saved tags
+click Back to the files
+sleep 100
+expect Eins
+project t3.json

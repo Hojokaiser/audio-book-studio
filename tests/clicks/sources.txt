@@ -1,0 +1,40 @@
+# Treasure Island in Automatic, MusicBrainz and LibriVox; dragging a found chapter; nothing taken over with Cancel.
+load @BOOKS@/shelf/Treasure Island
+wait
+click Skip these steps
+click Tags
+sleep 100
+click Search online
+sleep 300
+wait
+sleep 200
+shot x-auto.bmp
+click Automatic
+sleep 100
+click MusicBrainz
+sleep 300
+wait
+sleep 200
+shot x-mb.bmp
+expect From MusicBrainz.
+expect does not fit
+click MusicBrainz
+sleep 100
+click LibriVox
+sleep 300
+wait
+sleep 200
+shot x-lv.bmp
+expect From LibriVox.
+click Chapters
+sleep 100
+expect <Chapters:on>
+drag Chapters 1-2 -> Chapters 5-6
+sleep 200
+shot x-moved.bmp
+click Match again
+sleep 100
+click Cancel
+sleep 200
+expect Find this book on the internet
+absent is set up

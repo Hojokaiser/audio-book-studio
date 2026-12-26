@@ -1,0 +1,18 @@
+# One long file, and an edition of the same length: divided where that has its chapters.
+load @BOOKS@/fit/Home Waters
+wait
+click Continue: search the tags
+wait
+sleep 300
+shot f-found.bmp
+expect Found, and it fits your files
+expect Divide my files like this
+expect <Chapters:on>
+click Continue: the flow
+sleep 300
+expect chapters found, 1 file.
+shot f-flow.bmp
+project f.json
+click OK
+sleep 100
+absent chapters found, 1 file.

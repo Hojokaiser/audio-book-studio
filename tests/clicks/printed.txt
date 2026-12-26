@@ -1,0 +1,30 @@
+# Open Library: printed names without lengths. Ticks, leaving one out, and what is taken over.
+load @BOOKS@/print/The Hobbit
+wait
+click Skip these steps
+click Search tags
+sleep 300
+wait
+click Automatic
+sleep 100
+click Open Library
+sleep 300
+wait
+sleep 200
+shot x-ol.bmp
+expect From Open Library.
+click Chapters
+sleep 100
+expect <Chapters:on>
+click Cover
+expect <Cover:off>
+sleep 100
+click #2 [Leave this one out. The next ones move up.]
+sleep 100
+shot x-ol2.bmp
+click Continue: the flow
+sleep 300
+expect 1 book set up
+expect still wait for a file
+shot x-flow.bmp
+project x.json

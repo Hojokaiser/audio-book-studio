@@ -1,0 +1,42 @@
+# Built-in AAC first; the other kinds only after the notice; a wrong program is refused; mono MP3 export.
+load @BOOKS@/shelf/The Lost Lighthouse
+wait
+click Skip these steps
+click (gear The Lost Lighthouse)
+sleep 200
+click M4B audiobook
+sleep 200
+expect Encoder: AAC-LC (built in)
+expect 4 of 4 re-encoded
+shot e1.bmp
+click <More kinds of AAC:off>
+sleep 200
+shot e2.bmp
+click I understand, at my own risk
+sleep 200
+expect Your own encoders
+click Set up…
+sleep 100
+click Choose…
+expect This is a notice, not legal advice.
+answer /bin/sh
+click I agree, choose fdkaac…
+sleep 300
+expect was not set up
+click OK
+key Escape
+sleep 100
+click MP3
+sleep 200
+expect No re-encoding
+click <Keep original sound:on>
+sleep 200
+expect Encoder: LAME MP3 (built in)
+click Small
+sleep 200
+expect 32 kbit/s
+shot e3.bmp
+answer @OUT@/small
+click Export book
+wait
+expect Saved small

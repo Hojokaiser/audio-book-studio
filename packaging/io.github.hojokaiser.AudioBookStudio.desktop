@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Audio Book Studio
+Comment=Join audio files into one book with chapters
+Exec=audio-book-studio %F
+Icon=io.github.hojokaiser.AudioBookStudio
+Categories=AudioVideo;Audio;GTK;
+MimeType=audio/mpeg;audio/mp4;audio/x-m4b;audio/flac;audio/ogg;
+StartupWMClass=io.github.hojokaiser.AudioBookStudio

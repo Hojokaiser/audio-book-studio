@@ -1,0 +1,17 @@
+#!/bin/sh
+# Audio Book Studio AppImage. It brings its own glibc, SDL3 and curl; FFmpeg is one of the parts. The graphics driver has to be the
+# computer's own, so the computer's folders are searched after lib/. What a computer may lack is in fallback/.
+here="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+export APPDIR="$here" PATH="$here/tools:$PATH"
+host=/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:/usr/lib64:/lib64:/usr/lib
+if [ -z "$CURL_CA_BUNDLE" ]; then
+    for f in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem "$here/share/ca-certificates.crt"; do
+        [ -r "$f" ] && { export CURL_CA_BUNDLE="$f"; break; }
+    done
+fi
+# GNOME on Wayland leaves the title bar to libdecor's plugins: without them, go through X11
+case "$XDG_CURRENT_DESKTOP" in *GNOME*)
+    ls /usr/lib/x86_64-linux-gnu/libdecor/plugins-1/*.so /usr/lib64/libdecor/plugins-1/*.so /usr/lib/libdecor/plugins-1/*.so 2>/dev/null | grep -q . ||
+        export SDL_VIDEO_DRIVER="${SDL_VIDEO_DRIVER:-x11,wayland}" ;;
+esac
+exec "$here/lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$here/lib:$host:$here/fallback" "$here/bin/audio-book-studio" "$@"

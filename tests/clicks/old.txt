@@ -1,0 +1,26 @@
+# A project from the first version opens with its books and chapters.
+load @BOOKS@/old.audiobook
+wait
+sleep 200
+expect Book 1: First
+expect Book 2: Second
+expect One
+click One file for all
+click File per book
+sleep 200
+click (gear Book 2: Second)
+sleep 200
+expect Encoding of this book
+click Flow
+sleep 200
+expect Two
+drag #2 Book 2: Second -> Book 1: First +0,-15
+sleep 200
+shot old.bmp
+project old.json
+click Overview
+sleep 500
+expect Encoding
+click Change…
+sleep 200
+expect Encoding of all books

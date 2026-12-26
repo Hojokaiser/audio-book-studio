@@ -1,0 +1,60 @@
+# Adding three books: only the one with files to convert is open, then on to the search and Flow.
+load @BOOKS@/shelf
+wait
+expect 1. Files and encoding
+expect File per book
+expect 9 untouched, 1 re-encoded
+expect 1 of 3 re-encoded
+expect 02 Black Dog.mp3
+absent 01 Opening.mp3
+shot a-files.bmp
+click (gear Book 1: Home Waters)
+sleep 200
+expect Encoding of this book
+expect No encoder needed
+shot a-gear.bmp
+click MP3
+sleep 200
+expect 3 of 3 re-encoded
+expect 01 Part.m4a
+expect It has settings of its own.
+click Same as all books
+sleep 200
+absent 3 of 3 re-encoded
+click Opus
+sleep 200
+click Use for all books
+sleep 200
+expect 10 re-encoded
+key ctrl+z
+key ctrl+z
+click Done
+sleep 200
+absent Use for all books
+click (gear all books)
+sleep 200
+expect Encoding of all books
+expect Automatic, for each book
+shot a-all.bmp
+click Done
+click One file for all
+sleep 200
+expect Join all books into one file?
+shot a-join.bmp
+click Cancel
+sleep 100
+expect No re-encoding
+click One file for all
+sleep 100
+click Convert them
+sleep 200
+expect AAC → 
+click (gear Book 1: Home Waters)
+sleep 200
+expect Chapters shown as
+key ctrl+z
+click Done
+click Continue: search the tags
+sleep 300
+expect Search in
+shot a-search.bmp

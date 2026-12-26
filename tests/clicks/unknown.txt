@@ -1,0 +1,21 @@
+# Nothing found: Flow asks for the number and listens for pauses.
+load @BOOKS@/lng
+wait
+click Continue: search the tags
+wait
+sleep 200
+expect Not found
+expect Flow then asks how many chapters
+shot u-find.bmp
+click Continue: the flow
+sleep 200
+expect How many chapters does it have?
+shot u-ask.bmp
+click [More]
+click [More]
+click Find the places
+wait 3 chapters set
+expect #3 starts
+absent How many chapters does it have?
+shot u-done.bmp
+project u.json
