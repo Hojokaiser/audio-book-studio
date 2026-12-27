@@ -4,8 +4,8 @@
   "version": "1.5"
  },
  "components": {
-  "content": "48ac9c80f35b5756b0572dd2b7c6efecc11b9723c39206b92e9dc3aab656c081",
-  "version": "1.7"
+  "content": "52ca434455b2079464fdadcd65a3871589c1c1f1530fb0292b88144bda3eccc1",
+  "version": "1.9"
  },
  "encoder-page": {
   "content": "7890aa9dc2d4a6d68f173b274cd6002e93ce9b842f5d7142c0b1374798f989c0",
@@ -25,11 +25,11 @@
  },
  "ffmpeg (linux)": {
   "content": "d5773c3456cc5e80d283952c9ea4948e00f051458c452f4d5a025c09d6ba04fa",
-  "version": "1.0"
+  "version": "8.1.20261227"
  },
  "ffmpeg (windows)": {
   "content": "59cfd257e6a3866833ef85f7316c4629d2ac87f18f2466f9d9e67ef978c534e7",
-  "version": "1.0"
+  "version": "9.1.20261227"
  },
  "file-list": {
   "content": "64d90e6bfdb02de683d38a8960f897bf54a2eb7039aea4b3ea3586f3ffaa6aba",
@@ -52,8 +52,8 @@
   "version": "1.0"
  },
  "look": {
-  "content": "a8c29efab86dd91c1b00ad0f548a41783c08f8dee64a71c2b0e00a54a301c024",
-  "version": "1.5"
+  "content": "2caa7ace39f258c5ffb1d5c43c92df07704db8597960c88c621073e2252e523d",
+  "version": "1.6"
  },
  "lookup": {
   "content": "24579cdacf43a7067b075ac2aacaa05bafef6c00073a6f16a93a2d511ca0cdd4",
@@ -62,6 +62,10 @@
  "lookup-window": {
   "content": "b459426a69745e06879ec0fe113764a4b29cc75654c527aee7c77f7615c93bfe",
   "version": "1.5"
+ },
+ "maker": {
+  "content": "f627759eadc5428b71d75bf0e2a2056f4943888dd8953fef45e955570dd1186d",
+  "version": "1.0"
  },
  "messages": {
   "content": "b5a656963c2c3913deba51c8f7a8283fd69a3403e663518e29f8fe30e91c110e",
@@ -88,8 +92,8 @@
   "version": "1.2"
  },
  "sound-export": {
-  "content": "4e494a21db9cc8de9b2e46b8eb897919af6f754d6a27f591e2f1d02a68659345",
-  "version": "1.1"
+  "content": "ef8486fdcc92e97a78f54b4cae3ce2e1736eeead27d3ad338c19b166d28033df",
+  "version": "1.2"
  },
  "sound-plan": {
   "content": "ce298b6d61d2e05c2bc445272117f4fcea4b2c703f985d7f2192d893c24a529d",
@@ -100,19 +104,19 @@
   "version": "1.2"
  },
  "tag-files": {
-  "content": "6d9229f0b602a8ea692fe57c38c4da930fc0c12a7e5ad130a686a179dd417bd0",
-  "version": "1.1"
+  "content": "32a3b3d911c995983cb8fda13585b57def047d768d02b0cebed05398aed64bf9",
+  "version": "1.2"
  },
  "tags-page": {
   "content": "8793c9f0ebe7ef158f0a0a2409a80626dc61e258bb26f62374ff6d683b0131e1",
   "version": "1.5"
  },
  "website": {
-  "content": "2782a857aefb8016023a7076a6acdab8cd47fc895af1d9403258a2298536b773",
-  "version": "1.1"
+  "content": "382364fe30098aae25750aca4550c84245f2e09264b4816677216bffcbc539aa",
+  "version": "1.4"
  },
  "window": {
-  "content": "d96dc5de66ddaeab5a165fd59f3013b16e43dfdb71f049d849f637ab245fc1e4",
-  "version": "1.8"
+  "content": "25a59f8c88dc0d439456ffbae072d8c2e93f7e29aa58a55b42fe7f8d29740549",
+  "version": "1.10"
  }
 }

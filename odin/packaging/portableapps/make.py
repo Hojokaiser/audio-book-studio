@@ -44,6 +44,7 @@ def main(app, version, dist):
     for n in ("portable.c", "installer.nsi", "make.py", "appinfo.ini", "help.html"):
         shutil.copy(HERE / n, out / "Other/Source")
     shutil.copy(ROOT / "LICENSE", out / "Other/Source/LICENSE.txt")
+    shutil.copy(ROOT / "NOTICE", out / "Other/Source/NOTICE.txt")
     work = CACHE / "audio-book-studio-build/portableapps"
     work.mkdir(parents=True, exist_ok=True)
     numbers = four.replace(".", ",")

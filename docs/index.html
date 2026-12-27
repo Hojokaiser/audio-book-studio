@@ -50,9 +50,11 @@ ol.how{list-style:none;padding:0;margin-top:40px;display:grid;grid-template-colu
 .file small{color:var(--soft);font-size:14px}
 .note{margin-top:28px}
 .phone{display:none;margin-top:24px}
-.coffee{--c:var(--amber);color:#231a05}
-.coffee .btn{background:#231a05;color:#fff}.coffee .btn:hover{background:#43340f}
-footer{font-size:15px;color:var(--soft);display:grid;gap:12px}footer p{max-width:90ch}
+.coffee{padding-block:56px 0}
+.coffee .in{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.coffee h2{font-size:17px;letter-spacing:0;font-weight:600}.coffee p{font-size:15px;color:var(--soft)}
+.coffee .btn{min-height:44px;padding:0 18px;font-size:15px;font-weight:600}
+footer{font-size:15px;color:var(--soft);display:grid;gap:12px}footer p{max-width:90ch}footer .in{width:100%}main:has(#coffee:not([hidden]))+footer::before{display:none}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.files{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}nav .x{display:none}}
 @media(max-width:520px){ol.how{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
 @media(pointer:coarse) and (max-width:900px){.phone{display:grid;gap:12px;justify-items:start}}
@@ -61,7 +63,7 @@ footer{font-size:15px;color:var(--soft);display:grid;gap:12px}footer p{max-width
 </head>
 <body>
 <header><div class="in">
-  <nav aria-label="Main"><b><img src="page/icon.svg" width="36" height="36" alt="">Audio Book Studio</b><a class="x" href="#how">How it works</a><a href="#download">Download</a><a class="coffee-link" href="#coffee" hidden>Coffee</a><a class="x" href="https://github.com/Hojokaiser/audio-book-studio">GitHub</a></nav>
+  <nav aria-label="Main"><b><img src="page/icon.svg" width="36" height="36" alt="">Audio Book Studio</b><a class="x" href="#how">How it works</a><a href="#download">Download</a><a class="coffee-link" href="#coffee">Coffee</a><a class="x" href="https://github.com/Hojokaiser/audio-book-studio">GitHub</a></nav>
   <div class="intro">
     <h1>A folder of audio files becomes one audiobook</h1>
     <p class="soft">With chapters, tags and a cover. Drag files together like puzzle pieces, and the sound is copied untouched wherever that is possible.</p>
@@ -100,15 +102,15 @@ footer{font-size:15px;color:var(--soft);display:grid;gap:12px}footer p{max-width
   <p class="soft note">The Windows version has been tested with Wine, not yet on a real Windows PC. If something does not work, please <a href="https://github.com/Hojokaiser/audio-book-studio/issues">report it</a>. <a href="https://github.com/Hojokaiser/audio-book-studio/releases">All versions and checksums</a></p>
 </div></section>
 
-<section class="band coffee" style="--above:#101020" id="coffee" hidden><div class="in txt">
-  <h2>Buy me a coffee</h2>
-  <p>Audio Book Studio is free and stays free. If it saved you an evening, a coffee helps me keep working on it.</p>
-  <div class="btns"><a class="btn" id="coffee-button" href="">Buy me a coffee</a></div>
+<section class="band coffee" style="--above:#101020" id="coffee"><div class="in">
+  <a class="btn alt" id="coffee-button" href="https://paypal.me/hojokaiser">Buy me a coffee</a>
+  <div><h2>Free, and it stays free</h2>
+  <p>If the app saved you an evening, a coffee helps me keep working on it.</p></div>
 </div></section>
 </main>
 
-<footer class="band" id="end" style="--above:#101020"><div class="in txt">
-  <p>Free software under the <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/LICENSE">GNU GPL, version 3 or later</a>, without warranty. <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/licenses/README.md">What is inside</a></p>
+<footer class="band" id="end" style="--above:var(--bg)"><div class="in txt">
+  <p>Free software under the <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/LICENSE">GNU GPL, version 3</a>, without warranty. <a href="https://github.com/Hojokaiser/audio-book-studio/blob/main/licenses/README.md">What is inside</a></p>
   <p>The book search uses Audible, LibriVox, MusicBrainz and Open Library. Audio Book Studio is not connected to any of them, nor to PortableApps.com.</p>
 </div></footer>
 <script>

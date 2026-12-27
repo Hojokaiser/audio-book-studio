@@ -2,10 +2,10 @@
 """Makes the update files that the program offers to users.
 
   release.py setup <https address>      once: makes your signing key and remembers where the files will be
-  release.py tools <system> <folder>    makes a part out of helper programs (used by package.sh for FFmpeg)
+  release.py tools <system> <folder> <version of FFmpeg>    makes a part out of helper programs (used by package.sh for FFmpeg)
   release.py pack <system>...           update files of the parts in build/, into ../dist/updates/
 """
-import gzip, hashlib, io, json, os, pathlib, sys, tarfile
+import gzip, hashlib, io, json, os, pathlib, re, sys, tarfile, time
 import memory
 from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -36,7 +36,9 @@ def setup(address):
     print("Now make the packages again with ./package.sh: they know the address from then on.")
 
 
-def tools(system, folder):
+def tools(system, folder, ffmpeg):
+    # 9.1.20261226: the version of FFmpeg and the day it came in, as in src/core/updates/components.odin
+    new = ".".join(re.match(r"(\d+)\.(\d+)", ffmpeg).groups()) + time.strftime(".%Y%m%d")
     folder = pathlib.Path(folder)
     h = hashlib.sha256()
     for p in sorted(folder.rglob("*")):
@@ -44,7 +46,7 @@ def tools(system, folder):
             h.update(p.relative_to(folder).as_posix().encode() + b"\0" + p.read_bytes())
     with memory.change() as known:
         was = known.get(f"ffmpeg ({system})")
-        version = "1.0" if not was else was["version"] if was["content"] == h.hexdigest() else f"1.{int(was['version'].split('.')[1]) + 1}"
+        version = was["version"] if was and was["content"] == h.hexdigest() and was["version"].count(".") == 2 else new
         known[f"ffmpeg ({system})"] = {"version": version, "content": h.hexdigest()}
     (folder / "part.json").write_text(json.dumps({"id": "ffmpeg", "name": "FFmpeg", "about": "Reads, converts and plays sound", "version": version,
                                                   "system": system, "kind": "tools", "gives": {}, "uses": {}}))
@@ -88,6 +90,6 @@ def pack(systems):
 
 match sys.argv[1:]:
     case ["setup", address]: setup(address)
-    case ["tools", system, folder]: tools(system, folder)
+    case ["tools", system, folder, ffmpeg]: tools(system, folder, ffmpeg)
     case ["pack", *systems] if systems: pack(systems)
     case _: sys.exit(__doc__)

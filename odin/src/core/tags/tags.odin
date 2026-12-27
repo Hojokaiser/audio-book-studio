@@ -36,6 +36,14 @@ read :: proc(sources: ..json.Object) -> model.Tags {
 	for o in sources do for k, v in o {
 		if s, ok := v.(json.String); ok do low[strings.to_lower(k, context.temp_allocator)] = strings.trim_space(s)
 	}
+	// FFmpeg 9.1 shows the language of a comment: comment-eng
+	for o in sources do for k, v in o {
+		n := len(k) - 4
+		if s, ok := v.(json.String); ok && n > 0 && k[n] == '-' {
+			name := strings.to_lower(k[:n], context.temp_allocator)
+			if low[name] == "" do low[name] = strings.trim_space(s)
+		}
+	}
 	out := make(model.Tags)
 	for r in READ do for n in r.names do if low[n] != "" {
 		if !(r.key == "language" && low[n] == "und") do out[r.key] = strings.clone(low[n])

@@ -1,0 +1,13 @@
+# FFmpeg from its own source: look, load it, and use it after a new start. Loads about 65 MB on Linux, 95 MB on Windows.
+click [Components and updates]
+sleep 200
+wait
+expect Components
+expect is ready to load
+expect fdkaac and exhale
+shot offer.bmp
+click Update
+sleep 300
+wait
+expect The change is ready
+shot ready.bmp

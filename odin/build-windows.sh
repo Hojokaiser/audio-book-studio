@@ -7,7 +7,7 @@
 # that ../packaging/windows/fetch.py unpacks.
 set -e
 cd "$(dirname "$0")"
-ODIN=${ODIN:-$(realpath -m ../../../tools/odin/odin)}
+ODIN=${ODIN:-$(realpath -m ../../../../tools/odin/odin)}
 O=$(dirname "$ODIN")
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio-build
 M=${LLVM_MINGW:-$HOME/.cache/audiodeck-build/llvm-mingw/bin}/x86_64-w64-mingw32
@@ -15,7 +15,7 @@ W=$cache/odin-win R=$cache/odin-win/root
 
 object() { # object <source> <out.obj> [options]
   src=$1 obj=$2; shift 2
-  flatpak run --user --no-documents-portal --filesystem="$PWD" --filesystem="$O" --filesystem="$cache" --env=ODIN_ROOT="$R/" \
+  flatpak run --user --no-documents-portal --filesystem="$PWD" --filesystem="$(realpath ../credit)" --filesystem="$O" --filesystem="$cache" --env=ODIN_ROOT="$R/" \
     --command=sh org.freedesktop.Sdk//26.08 -c "export PATH=/usr/lib/sdk/llvm22/bin:\$PATH
     $ODIN build $src -target:windows_amd64 -build-mode:obj -o:speed -thread-count:2 -out:$obj $*"
 }
@@ -35,7 +35,13 @@ prepare)
     : > "$R/vendor/stb/lib/stb_$x.lib"
   done
   rm -f "$W/libstb.a"; "$M-ar" rcs "$W/libstb.a" "$W"/stb_*.o
-  echo 'int _fltused = 1;' > "$W/glue.c"    # Microsoft's linker brings this one
+  # Microsoft's linker brings the first one. The others are for file times in zip files: "not known", which Odin accepts.
+  # The real ones are in icu.dll, which Windows 10 only has since 2019.
+  cat > "$W/glue.c" << 'END'
+int _fltused = 1;
+int ucal_getDefaultTimeZone(void *name, int size, int *status) { *status = 5; return 0; }
+int ucal_getWindowsTimeZoneID(void *id, int len, void *name, int size, int *status) { *status = 5; return 0; }
+END
   "$M-clang" -c "$W/glue.c" -o "$W/glue.o"
   echo '1 ICON "icon.ico"' > "$W/icon.rc"
   "$M-windres" -I ../packaging/windows "$W/icon.rc" -o "$W/icon.o" ;;

@@ -5,6 +5,8 @@ odin/bin/
 odin/build/
 __pycache__/
 *.pyc
-# never public
+# never public: the private keys (credit/credit.key is only the public half of one)
+keys/
 *.key
 *.pem
+!credit/credit.key

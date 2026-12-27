@@ -56,6 +56,23 @@ make_picture :: proc(data: []u8) -> (p: Picture) {
 	return
 }
 
+// A QR code from its rows of 0 and 1, with the four empty dots around it that belong to it. Quieter than black on white, and still easy to scan.
+make_code :: proc(rows: []string) -> (p: Picture) {
+	EDGE, DOT :: 4, 6
+	INK, PAPER :: [4]u8{0x17, 0x17, 0x2b, 255}, [4]u8{0xd3, 0xd2, 0xe2, 255}
+	if len(rows) == 0 do return
+	n := (len(rows) + 2 * EDGE) * DOT
+	px := make([][4]u8, n * n, context.temp_allocator)
+	for &d, i in px {
+		x, y := i % n / DOT - EDGE, i / n / DOT - EDGE
+		d = y >= 0 && y < len(rows) && x >= 0 && x < len(rows[y]) && rows[y][x] == '1' ? INK : PAPER
+	}
+	p = {sdl.CreateTexture(ui.renderer, .RGBA32, .STATIC, i32(n), i32(n)), f32(n), f32(n)}
+	_ = sdl.UpdateTexture(p.texture, nil, raw_data(px), i32(n) * 4)
+	_ = sdl.SetTextureScaleMode(p.texture, .LINEAR)
+	return
+}
+
 // The picture in this file, loaded once.
 picture_of :: proc(path: string) -> Picture {
 	if p, ok := kept[path]; ok do return p

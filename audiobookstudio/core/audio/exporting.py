@@ -37,7 +37,7 @@ def export(p, dest, progress):
             f.write(tags.ffmeta(p if pl["format"] == "mka" else None, [] if pl["format"] == "mp3" else marks))
         cmd = FF + ["-i", "file:" + sound, "-f", "ffmetadata", "-i", meta, "-map", "0:a:0", "-map_metadata", "1",
                     "-map_chapters", "1", "-c", "copy"]
-        cmd += {"m4b": ["-movflags", "+faststart", "-brand", "M4B ", "-f", "ipod"], "mp3": ["-id3v2_version", "0"],
+        cmd += {"m4b": ["-movflags", "+faststart", "-movie_timescale", "1000", "-brand", "M4B ", "-f", "ipod"], "mp3": ["-id3v2_version", "0"],
                 "opus": [], "mka": tags.attach(p)}[pl["format"]]
         watch(cmd + [out], lambda: progress(0.95, "Writing chapters and tags"))
         tags.write(p, out, pl["format"], marks)

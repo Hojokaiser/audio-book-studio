@@ -136,6 +136,9 @@ def main(root, out, mingw):
 
     shutil.copytree(APP / "audiobookstudio", out / "app/audiobookstudio", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(APP / "audio-book-studio", out / "app/start.py")
+    (out / "app/credit").mkdir()
+    for n in ("credit/credit.txt", "credit/credit.key", "NOTICE"):
+        shutil.copy(APP / n, out / "app/credit")
     if pyver == f"{sys.version_info[0]}.{sys.version_info[1]}":     # starts faster; only the same Python can prepare it
         for p in list(out.rglob("*.py")):
             if p.name != "start.py":

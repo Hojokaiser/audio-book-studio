@@ -11,14 +11,16 @@ cd "$(dirname "$0")"
 id=io.github.hojokaiser.AudioBookStudio
 V=${VERSION:-$(date +%Y.%m.%d.%H.%M)}
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio-build
-tools=$(realpath -m ../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
+tools=$(realpath -m ../../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p dist "$cache"
+credit/seal.py check
 [ $# -gt 0 ] || set -- flatpak appimage windows
 
 program() { # the app and mutagen (plain Python, so this PC's copy works everywhere), in $1
     mkdir -p "$1"
     cp -r audiobookstudio "$(python3 -c 'import mutagen, os; print(os.path.dirname(mutagen.__file__))')" "$1/"
+    mkdir -p "$1/credit"; cp credit/credit.txt credit/credit.key NOTICE "$1/credit/"
     find "$1" -name __pycache__ -prune -exec rm -r {} +
 }
 

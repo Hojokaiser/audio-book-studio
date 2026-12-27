@@ -59,7 +59,7 @@ export :: proc(p: ^model.Project, dest: string, pr: run.Progress) -> (count: int
 	if os.write_entire_file(meta, tags.ffmeta(list, pl.format == "mp3" ? nil : marks)) != nil do return 0, "Could not write a temporary file."
 	c := ff("-i", local(sound), "-f", "ffmetadata", "-i", meta, "-map", "0:a:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy")
 	switch pl.format {
-	case "m4b": append(&c, "-brand", "M4B ", "-f", "ipod")
+	case "m4b": append(&c, "-movie_timescale", "1000", "-brand", "M4B ", "-f", "ipod") // from FFmpeg 9.1 on, chapters over 76 seconds break without it
 	case "mp3": append(&c, "-id3v2_version", "0")
 	case "mka":
 		if pic := tags.picture(p); len(pic) > 0 {

@@ -23,6 +23,7 @@ EXT :: ".abspart"
 
 Config :: struct {
 	index, key: string, // address of the list; public key
+	ffmpeg:     string, // another source for FFmpeg than the usual one
 }
 Offer :: struct {
 	id, name, version, system, file, notes: string,
@@ -33,6 +34,7 @@ config :: proc() -> (c: Config) {
 	d, err := os.read_entire_file(parts.join(parts.home(), "update.json"), context.allocator)
 	if err == nil do _ = json.unmarshal(d, &c)
 	if !strings.has_prefix(c.index, "https://") do c.index = ""
+	if !strings.has_prefix(c.ffmpeg, "https://") do c.ffmpeg = ""
 	return
 }
 
@@ -50,11 +52,10 @@ way :: proc() -> Way {
 	return c.key == "" || c.index == "" ? .None : .Here
 }
 
-@(private = "file")
+@(private)
 load :: proc(url, to: string, most: int, p: run.Progress, from, share: f64, text: string) -> run.Err {
-	tmp, _ := os.temp_directory(context.temp_allocator)
-	c, bad := run.start({"curl", "-sS", "-f", "-L", "--globoff", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20",
-		"--speed-limit", "200", "--speed-time", "30", "--max-filesize", fmt.aprint(most), "-A", "AudioBookStudio", "-o", to, "--", url}, tmp)
+	c, bad := run.start({"curl", "-q", "-sS", "-f", "-L", "--globoff", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20",
+		"--speed-limit", "200", "--speed-time", "30", "--max-filesize", fmt.aprint(most), "-A", "AudioBookStudio", "-o", to, "--", url}, os.dir(to))
 	if bad != "" do return "The program curl was not found."
 	for {
 		state, _ := os.process_wait(c.process, 60 * time.Millisecond)
@@ -72,7 +73,7 @@ load :: proc(url, to: string, most: int, p: run.Progress, from, share: f64, text
 	}
 }
 
-@(private = "file")
+@(private)
 work_folder :: proc() -> (dir: string, err: run.Err) {
 	dir = parts.join(parts.added_dir(), fmt.aprintf(".new-%d", time.now()._nsec))
 	if os.make_directory_all(dir) != nil do return "", "The folder for parts could not be made."
@@ -123,6 +124,7 @@ open :: proc(file, folder: string) -> (p: parts.Part, err: run.Err) {
 	p, ok = parts.read(folder)
 	if !ok do return p, "This part was made for another system."
 	p.added = true
+	may_run(p.folder)
 	if old, known := parts.built_in()[p.id]; !known || !parts.newer(p.version, old.version) do return p, fmt.aprintf("“%s” %s is not newer than what came with this program.", p.name, p.version)
 	return p, ""
 }
@@ -142,23 +144,39 @@ install :: proc(files: []string, p: run.Progress) -> (new: []parts.Part, err: ru
 		if err != "" do return
 		append(&list, x)
 	}
+	return list[:], place(list[:], dir, p)
+}
+
+// Unpacking forgets that a file is a program.
+@(private)
+may_run :: proc(folder: string) {
+	when ODIN_OS != .Windows do for sub in ([]string{"bin", "exe", "lib"}) {
+		list, _ := os.read_directory_by_path(parts.join(folder, sub), -1, context.allocator)
+		for f in list do if f.type == .Regular do _ = os.chmod(f.fullpath, os.perm(0o755))
+	}
+}
+
+// New parts lie unpacked in dir. Try them, then move them to the others.
+@(private)
+place :: proc(list: []parts.Part, dir: string, p: run.Progress) -> run.Err {
 	// do they fit with the others?
 	extra := make([dynamic]parts.Part)
 	append(&extra, ..parts.added())
-	append(&extra, ..list[:])
+	append(&extra, ..list)
 	mix := parts.choose(parts.built_in(), extra[:])
-	for x in list do if mix[x.id].folder != x.folder do return nil, fmt.aprintf("“%s” %s does not fit with the other parts yet. Nothing was changed. Update all parts together, or get the newest full version.", x.name, x.version)
+	for x in list do if mix[x.id].folder != x.folder do return fmt.aprintf("“%s” %s does not fit with the other parts yet. Nothing was changed. Update all parts together, or get the newest full version.", x.name, x.version)
 	// can they be loaded? Tried in a program of its own, so nothing can happen to this one
-	if err = run.report(p, 0.92, "Trying the new parts"); err != "" do return
+	if err := run.report(p, 0.92, "Trying the new parts"); err != "" do return err
 	_, _, code, bad := run.capture({os.get_env("ABS_START", context.allocator), "--try", dir})
-	if bad != "" || code != 0 do return nil, "The new parts do not work on this computer. Nothing was changed."
+	if bad != "" || code != 0 do return "The new parts do not work on this computer. Nothing was changed."
 	for &x in list {
 		to := parts.join(parts.added_dir(), parts.full_name(x))
 		if os.exists(to) do _ = os.remove_all(to)
-		if os.rename(x.folder, to) != nil do return nil, "The new parts could not be put in place."
+		if os.rename(x.folder, to) != nil do return "The new parts could not be put in place."
 		x.folder = to
+		parts.switch_on(x)
 	}
-	return list[:], ""
+	return ""
 }
 
 // Load the offered parts and put them in place.

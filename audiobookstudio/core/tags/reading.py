@@ -10,6 +10,9 @@ READ = {"title": ["title"], "album": ["album"], "author": ["album_artist", "arti
 
 def read(raw):
     low = {k.lower(): str(v).strip() for k, v in raw.items()}
+    for k in list(low):   # FFmpeg 9.1 shows the language of a comment: comment-eng
+        if len(k) > 4 and k[-4] == "-" and not low.get(k[:-4]):
+            low[k[:-4]] = low[k]
     out = {}
     for k, names in READ.items():
         v = next((low[n] for n in names if low.get(n)), "")

@@ -15,14 +15,15 @@ import memory
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD, SRC = ROOT / "build", ROOT / "src"
-ODIN = os.environ.get("ODIN") or os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../tools/odin/odin"))
+ODIN = os.environ.get("ODIN") or os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../../tools/odin/odin"))
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "audio-book-studio-build"
+CREDIT = ROOT.parent / "credit"                               # who made this app, see core/credit
 INLINE = {("src/kit", "hex"), ("src/core/run", "here")}     # has to be in every part: used before linking / about the part itself
 WHOLE = {"src/whole.odin"}                                   # only for the program in one piece
 
 
 def sdk(*cmd, env=()):
-    return ["flatpak", "run", "--user", "--no-documents-portal", f"--filesystem={ROOT}", f"--filesystem={pathlib.Path(ODIN).parent}",
+    return ["flatpak", "run", "--user", "--no-documents-portal", f"--filesystem={ROOT}", f"--filesystem={CREDIT}:ro", f"--filesystem={pathlib.Path(ODIN).parent}",
             f"--filesystem={CACHE}", *[f"--env={e}" for e in env], "--command=sh", "org.freedesktop.Sdk//26.08", "-c",
             "export PATH=/usr/lib/sdk/llvm22/bin:$PATH; " + " ".join(map(str, cmd))]
 
@@ -170,8 +171,14 @@ main :: proc() {}
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(files[name])
         h.update(name.encode() + b"\0" + files[name] + b"\0")
-    (out / "assets").symlink_to(ROOT / "assets")
-    if any(b"#load(" in files[f"{k[0]}/{k[1]}"] for k in own):
+    (out / "assets").symlink_to(os.path.relpath(ROOT / "assets", out))   # relative, so the project can be moved
+    link = BUILD / system / "tree/credit"
+    if not link.is_symlink():
+        link.symlink_to(os.path.relpath(CREDIT, link.parent))
+    if any(b"/credit/credit.txt" in s.text[k] for k in own):
+        for a in ("credit.txt", "credit.key"):
+            h.update((CREDIT / a).read_bytes() if (CREDIT / a).exists() else b"")
+    if any(b"/assets/" in files[f"{k[0]}/{k[1]}"] for k in own):
         for a in sorted((ROOT / "assets").iterdir()):
             h.update(a.read_bytes())
     uses = {label(x): short(form(x)) for x in need.values() if x["private"] != "file" and x["kind"] != "inline"}

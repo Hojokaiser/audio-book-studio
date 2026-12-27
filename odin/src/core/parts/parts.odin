@@ -138,6 +138,14 @@ switch_off :: proc(list: []Part) {
 	_ = os.write_entire_file(off_file(), d)
 }
 
+// A part the user chose again after going back.
+switch_on :: proc(p: Part) {
+	names := make([dynamic]string)
+	for n in switched_off() do if n != full_name(p) do append(&names, n)
+	d, _ := json.marshal(names[:])
+	_ = os.write_entire_file(off_file(), d)
+}
+
 // Go back to what came with the program.
 go_back :: proc(id: string) {
 	list := make([dynamic]Part)
@@ -158,10 +166,17 @@ failed_last_time :: proc() -> bool {
 	return err == nil && time.since(i.modification_time) > 4 * time.Second
 }
 
-// Delete added parts that are no longer needed. Only at the start: Windows keeps files in use locked.
+// Delete added parts that are no longer needed, and what a stopped download left. Only at the start: Windows keeps files in use locked.
 tidy :: proc(mix: map[string]Part) {
+	list, _ := os.read_directory_by_path(added_dir(), -1, context.allocator)
+	for f in list do if strings.has_prefix(f.name, ".new-") && time.since(f.modification_time) > 24 * time.Hour do _ = os.remove_all(join(added_dir(), f.name))
+	off := switched_off()
 	for p in in_folder(added_dir()) {
 		m, known := mix[p.id]
+		if p.kind == "tools" && slice.contains(off, full_name(p)) { // these are large, and can be loaded again
+			_ = os.remove_all(p.folder)
+			continue
+		}
 		if known && !newer(p.version, m.version) && m.folder != p.folder do _ = os.remove_all(p.folder)
 	}
 }

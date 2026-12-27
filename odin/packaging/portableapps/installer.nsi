@@ -17,7 +17,7 @@ VIAddVersionKey ProductName "${NAME}"
 VIAddVersionKey FileDescription "${NAME}"
 VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey ProductVersion "${VERSION}"
-VIAddVersionKey LegalCopyright "GNU General Public License, version 3 or later"
+VIAddVersionKey LegalCopyright "GNU General Public License, version 3"
 VIAddVersionKey PortableApps.comFormatVersion "${FORMAT}"
 VIAddVersionKey PortableApps.comAppID "${ID}"
 

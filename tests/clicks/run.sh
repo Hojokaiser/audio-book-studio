@@ -4,7 +4,7 @@
 # Six at a time, or JOBS=3. Pictures and projects land in <work folder>/<name>/.
 exe=$(readlink -f "$1") work=$(readlink -f "$2"); shift 2
 here=$(dirname "$(readlink -f "$0")") root=$(dirname "$(dirname "$(dirname "$(readlink -f "$0")")")")
-[ $# -gt 0 ] || set -- $(cd "$here" && ls *.txt | sed 's/\.txt$//')
+[ $# -gt 0 ] || set -- $(cd "$here" && ls *.txt | sed 's/\.txt$//' | grep -vx components)
 [ -f "$work/books/old.audiobook" ] || # made last, so the set is complete
     bash "$here/books.sh" "$work/books"
 one() {

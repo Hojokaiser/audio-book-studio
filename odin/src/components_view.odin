@@ -1,7 +1,8 @@
 package main
 
-// "Parts and updates": every part with its version, and newer ones.
+// "Components and updates": the programs of other makers, every part with its version, and newer ones.
 
+import "core/credit"
 import "core/encoders"
 import "core/parts"
 import "core/run"
@@ -14,9 +15,9 @@ import "kit"
 
 @(private = "file")
 LICENCES :: `Audio Book Studio
-Copyright (C) 2026 Audio Book Studio contributors
+Copyright (C) 2026 Hojokaiser
 
-This program is free software. You can use it, pass it on and change it under the terms of the GNU General Public License, version 3 or any later version, as published by the Free Software Foundation. It costs nothing, and it comes without any warranty. See https://www.gnu.org/licenses/ for the full text.
+This program is free software. You can use it, pass it on and change it under the terms of the GNU General Public License, version 3, as published by the Free Software Foundation. It costs nothing, and it comes without any warranty. Whoever passes it on, changed or not, gives the source code too and keeps the credit to its maker, as the file NOTICE says. See https://www.gnu.org/licenses/ for the full text.
 
 Made with Odin and SDL3 (zlib licence), stb (MIT) and the DejaVu fonts (Bitstream Vera licence). Sound is read and written by FFmpeg (GPL and LGPL), and MP3 is written with LAME (LGPL). Internet access goes through curl. The full texts are in the folder “licenses” that comes with the program.
 
@@ -36,12 +37,22 @@ note: string
 ready: bool // new parts wait for the next start
 @(private = "file")
 way: updates.Way
+@(private = "file")
+tool: parts.Part // FFmpeg
+@(private = "file")
+tool_own, tool_note: string // tool_own: the version that came with the program, if another one is used
+@(private = "file")
+tool_new: updates.Component // worth an update
+@(private = "file")
+tool_asked: bool
 
 @(private = "file")
 fill :: proc() {
 	list := make([dynamic]Row)
 	base, mix := parts.built_in(), parts.in_use()
-	for id, p in mix do append(&list, Row{id, p.name, p.about, p.version, p.added ? base[id].version : ""})
+	tool, tool_own = {}, ""
+	if p, there := mix["ffmpeg"]; there do tool, tool_own = p, p.added ? base["ffmpeg"].version : ""
+	for id, p in mix do if p.kind != "tools" do append(&list, Row{id, p.name, p.about, p.version, p.added ? base[id].version : ""})
 	slice.sort_by(list[:], proc(a, b: Row) -> bool {return a.name < b.name})
 	rows, way = list[:], updates.way()
 }
@@ -49,6 +60,70 @@ fill :: proc() {
 parts_view :: proc() {
 	fill()
 	open_modal(draw_parts)
+	if !tool_asked && !ready && updates.can_load_components() do look_for_ffmpeg(true)
+}
+
+// It asks at the source of FFmpeg, and only while this window is open.
+@(private = "file")
+look_for_ffmpeg :: proc(quiet: bool) {
+	tool_asked = true
+	start_job({title = "Looking for FFmpeg", quiet = quiet, work = proc(j: ^Job) {
+		c: updates.Component
+		c, j.err = updates.look_ffmpeg(progress(j))
+		d, _ := json.marshal(c)
+		j.text_out = string(d)
+	}, done = proc(j: ^Job) {
+		if j.err != "" {
+			tool_note = "Its source could not be reached"
+			return
+		}
+		tool_new = {}
+		_ = json.unmarshal_string(j.text_out, &tool_new)
+		tool_note = "Up to date"
+	}})
+}
+
+@(private = "file")
+version_text :: proc(v: string) -> string {
+	n, day := updates.version_and_day(v)
+	return day == "" ? n : fmt.tprintf("%s, built %s", n, day)
+}
+
+@(private = "file")
+draw_components :: proc(c: ^kit.Col) {
+	kit.heading(c, "Components", "Programs from other makers. Updates come straight from their own source.")
+	if tool.id == "" || !updates.can_load_components() {
+		kit.row(c, "FFmpeg", way == .Flatpak ? "Reads, converts and plays sound. Comes with the Flatpak runtime, which your software centre updates." : way == .Store ? "Reads, converts and plays sound. Updated by the Microsoft Store." : "Reads, converts and plays sound. The one on this computer is used.")
+	} else {
+		label, back := tool_new.version != "" ? "Update" : "Look", "Go back"
+		w := kit.button_width(label)
+		b := tool_own != "" ? kit.button_width(back) + 8 : 0
+		say := tool_new.version != "" ? fmt.tprintf("%s is ready to load, %s", version_text(tool_new.version), size_text(tool_new.size)) : tool_note
+		if tool_own != "" do say = fmt.tprintf("%s%sCame with %s", say, say != "" ? ". " : "", version_text(tool_own))
+		q := kit.row(c, fmt.tprintf("FFmpeg %s", version_text(tool.version)), fmt.tprintf("From %s, as listed on ffmpeg.org\n%s", updates.FFMPEG_FROM, say), w + b)
+		if b > 0 && kit.button({q.x + q.w - w - b, q.y, b - 8, 32}, back, .None, .Normal, "Use the FFmpeg that came with the program", !ready, "Go back FFmpeg") {
+			parts.go_back("ffmpeg")
+			ready, tool_new, tool_asked = true, {}, false
+			fill()
+		}
+		if kit.button({q.x + q.w - w, q.y, w, 32}, label, .None, tool_new.version != "" ? .Main : .Normal, tool_new.version != "" ? "Load it from its source and use it from the next start" : "Ask its source for a newer one", !ready, "FFmpeg") {
+			if tool_new.version == "" do look_for_ffmpeg(false)
+			else do start_job({title = "Updating FFmpeg", work = proc(j: ^Job) {j.err = updates.update_ffmpeg(progress(j))}, done = proc(j: ^Job) {
+				tool_new, tool_note = {}, ""
+				installed(j)
+			}})
+		}
+	}
+	if kit.row_button(c, "fdkaac and exhale", "Encoders of your own. Their makers only give out source code, so you choose the program yourself.", "Set up") do own_encoders()
+}
+
+// New parts wait for a new start.
+@(private = "file")
+draw_ready :: proc(c: ^kit.Col) -> bool {
+	if !kit.row_button(c, "The change is ready", "It is used after a new start. Your project opens again.", "Start again", .Check) do return false
+	close_modal(draw_parts)
+	guard(proc() {app.again, app.quit = true, true})
+	return true
 }
 
 @(private = "file")
@@ -100,23 +175,23 @@ from_file :: proc(paths: []string) {
 
 @(private = "file")
 draw_parts :: proc() {
-	r, closed := window("Parts and updates", 620, 660)
+	r, closed := window("Components and updates", 620, 660)
 	@(static) scroll: kit.Scroll
 	v := kit.Rect{r.x, r.y, r.w + 12, r.h}
 	c := kit.Col{x = r.x, y = kit.scroll_begin(&scroll, v), w = r.w}
-	kit.heading(&c, "Updates", "Only the parts that changed are loaded, and you decide when.")
+	if ready && draw_ready(&c) {
+		kit.scroll_end(&scroll, c.y)
+		return
+	}
+	draw_components(&c)
+	kit.gap(&c)
+	kit.heading(&c, "Audio Book Studio", "Only the parts that changed are loaded, and you decide when.")
 	switch way {
 	case .Flatpak: kit.row(&c, "Updated by your software centre", "It loads only what changed, by itself.", 0, .Info)
 	case .Store: kit.row(&c, "Updated by the Microsoft Store", "It loads only what changed, by itself.", 0, .Info)
 	case .None: kit.row(&c, "Not set up in this version", "There is no address for updates yet.", 0, .Info)
 	case .Here:
 		if ready {
-			if kit.row_button(&c, "The new parts are ready", "They are used after a new start. Your project opens again.", "Start again", .Check) {
-				close_modal(draw_parts)
-				guard(proc() {app.again, app.quit = true, true})
-				kit.scroll_end(&scroll, c.y)
-				return
-			}
 		} else if len(offers) > 0 {
 			total := 0
 			for o in offers do total += o.size
@@ -135,6 +210,10 @@ draw_parts :: proc() {
 		}
 	}
 	kit.gap(&c)
+	by := credit.read()
+	kit.heading(&c, "About")
+	if kit.row_button(&c, strings.join(by.words, " ", context.temp_allocator), fmt.tprintf("By %s, %s", by.maker, short_url(by.page)), "Website") do visit(by.page)
+	kit.gap(&c)
 	kit.heading(&c, "Parts", "Each one can be updated alone.")
 	for w in rows {
 		label := "Go back"
@@ -149,7 +228,7 @@ draw_parts :: proc() {
 	}
 	kit.gap(&c)
 	kit.heading(&c, "Licence")
-	if kit.row_button(&c, "Free and open source", "GNU General Public License, version 3 or later. No warranty.", "Read") do message("Licences", LICENCES)
+	if kit.row_button(&c, "Free and open source", "GNU General Public License, version 3. No warranty.", "Read") do message("Licences", LICENCES)
 	kit.scroll_end(&scroll, c.y)
 	if closed do close_modal(draw_parts)
 }

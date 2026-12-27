@@ -2,9 +2,11 @@ package main
 
 // The main window: where every part sits, the shortcuts, and the loop.
 
+import "core/credit"
 import "core/encoders"
 import "core/model"
 import "core/parts"
+import "core:fmt"
 import "core:os"
 import "core:strconv"
 import "core:strings"
@@ -47,7 +49,7 @@ top_bar :: proc() {
 	busy := exporting()
 	label := busy ? "Exporting…" : len(app.p.books) > 1 && app.p.out.apart ? "Export books" : "Export book"
 	e := kit.button_width(label, .Export)
-	if kit.button({w - e - 50, 9, 34, 34}, "", .Info, .Flat, "Parts and updates", name = "Parts and updates") do parts_view()
+	if kit.button({w - e - 50, 9, 34, 34}, "", .Info, .Flat, "Components and updates", name = "Components and updates") do parts_view()
 	if kit.button({w - e - 10, 9, e, 34}, label, .Export, .Main, busy ? "Show the progress" : "Write the finished audiobook (Ctrl+E)", len(app.p.files) > 0) {
 		if busy do app.page = .Files
 		else do export()
@@ -177,6 +179,28 @@ quit :: proc() {
 	guard(proc() {app.quit = true})
 }
 
+// A changed copy: one page, and nothing works but closing it.
+@(private = "file")
+run_changed :: proc(script: bool) {
+	fmt.eprintln("This copy was changed")
+	for !app.quit {
+		e: sdl.Event
+		for got := sdl.WaitEventTimeout(&e, script ? 1 : 250); got; got = sdl.PollEvent(&e) {
+			if e.type == .QUIT || e.type == .WINDOW_CLOSE_REQUESTED do app.quit = true
+			else do kit.feed(&e)
+		}
+		if script do script_step()
+		kit.begin()
+		changed_page()
+		kit.end()
+		if script do script_after()
+		kit.show()
+		free_all(context.temp_allocator)
+	}
+	sdl.DestroyWindow(kit.ui.window)
+	sdl.Quit()
+}
+
 // Everything from opening the window to closing it. Returns true if the program should start again.
 run_app :: proc(args: []string, version: string) -> bool {
 	context.allocator = heap()
@@ -186,6 +210,10 @@ run_app :: proc(args: []string, version: string) -> bool {
 	for i := 0; i < len(args); i += 1 {
 		switch args[i] {
 		case "--call":
+			if !credit.genuine() {
+				fmt.eprintln("This copy was changed")
+				os.exit(1)
+			}
 			bridge()
 			return false
 		case "--script":
@@ -201,6 +229,10 @@ run_app :: proc(args: []string, version: string) -> bool {
 	}
 	if z, ok := strconv.parse_f64(os.get_env("ABS_ZOOM", context.temp_allocator)); ok do kit.ui.zoom = f32(z)
 	if !script_load(script) do os.exit(2)
+	if !credit.genuine() {
+		run_changed(script != "")
+		return false
+	}
 	app.p = model.empty()
 	changed(false)
 	if len(files) > 0 do load(files[:])

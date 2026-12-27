@@ -81,19 +81,30 @@ Settings stay in its `Data` folder, and an update keeps them.
 
 ## Updates
 
-The program is made of parts. The **i** button at the top right opens **Parts and updates**: it shows every part with its version, and
+The program is made of parts. The **i** button at the top right opens **Components and updates**. **FFmpeg** has its own Update button there: the AppImage and the portable version load it straight from
+its source (the BtbN builds that ffmpeg.org links to), check it, try it, and keep it in the app's own data folder. You can always go back.
+The same window it shows every part with its version, and
 loads only the parts that changed. **Go back** returns to the version that came with the program. Flatpak and Microsoft Store versions
 are updated by Flatpak and the Store.
 
 ## Licence
 
-Free and open source: GNU General Public License, version 3 or later, see [LICENSE](LICENSE). No warranty.
+Free and open source: GNU General Public License, version 3, see [LICENSE](LICENSE). No warranty. Copyright 2026 Hojokaiser.
+The credit to the maker stays in the app and in changed versions: see [NOTICE](NOTICE).
 What else is inside, and notes about sound formats and patents: [licenses/README.md](licenses/README.md).
+
+## The sealed credit
+
+`credit/credit.txt` holds the "Made with" words, the app's page with its QR code, and the coffee link. Its first line is a seal (RSA-4096 with
+SHA-512) that only the maker's private key can make; `credit/credit.key` is the public half. Both are built into the program, which checks them
+when it starts: a copy whose file was changed or is missing only says so. The file comes with the source, so compiling needs no key: leave it
+as it is. `credit/seal.py check` tells whether a copy is the maker's own.
 
 ## For developers
 
 | | Odin edition | Python edition |
 |---|---|---|
+| Build | `./build.sh` | not needed |
 | Start | `odin/build.sh run` | `./audio-book-studio` |
 | Packages | `odin/package.sh` | `./package.sh` |
 | Update of single parts | `odin/release.sh` | |

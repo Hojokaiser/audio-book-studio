@@ -5,7 +5,7 @@
 # Only parts that changed are compiled again. JOBS=4 sets how many at once.
 set -e
 cd "$(dirname "$0")"
-export ODIN=${ODIN:-$(realpath -m ../../../tools/odin/odin)}
+export ODIN=${ODIN:-$(realpath -m ../../../../tools/odin/odin)}
 [ -x "$ODIN" ] || { echo "Odin compiler not found: $ODIN  (set ODIN=/path/to/odin)"; exit 1; }
 VERSION=${VERSION:-$(date +%Y.%m.%d.%H.%M)}
 SDK=org.freedesktop.Sdk//26.08

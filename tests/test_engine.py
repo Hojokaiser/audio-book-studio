@@ -245,6 +245,19 @@ class Engine(unittest.TestCase):
         p["out"]["encoder"] = "exhale"
         self.assertIn("exhale", audio.check(p)[0])
 
+    def test_long_chapters(self):
+        """Apple's players use a chapter track. It has to hold every chapter, also long ones."""
+        p = self.book(self.tone("1.m4a", 300, 700, "-b:a", "24k", rate=22050, ch=1))
+        for at in (70, 150, 600):
+            model.split(p, p["files"][0]["id"], at * 1000)
+        for copy in (True, False):
+            p["out"].update(format="m4b", copy=copy)
+            path, f = self.export(p, "long.m4b")
+            self.assertEqual([round(m["start"] / 1000) for m in f["marks"]], [0, 70, 150, 600])
+            rows = subprocess.run(["ffprobe", "-v", "quiet", "-ignore_chapters", "1", "-select_streams", "1", "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0", path],
+                                  capture_output=True, text=True).stdout.split()
+            self.assertEqual([[round(float(x)) for x in r.split(",")[:2]] for r in rows], [[0, 70], [70, 80], [150, 450], [600, 100]])
+
     def test_many_chapters(self):
         p = self.book(self.tone("1.mp3", 300, 700, "-b:a", "32k", ch=1))
         for i in range(1, 600):

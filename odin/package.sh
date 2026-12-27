@@ -4,10 +4,11 @@
 #   APPIMAGETOOL, APPIMAGE_RUNTIME, LLVM_MINGW, ODIN: paths of the build tools.
 set -euo pipefail
 cd "$(dirname "$0")"
+../credit/seal.py check
 id=io.github.hojokaiser.AudioBookStudio
 export VERSION=${VERSION:-$(date +%Y.%m.%d.%H.%M)}
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/audio-book-studio-build
-tools=$(realpath -m ../../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
+tools=$(realpath -m ../../../Luma/LumaCast/LumaCast-Build/appimage-tools)   # borrowed from LumaCast
 P=$PWD D=$(cd .. && pwd)/dist
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p "$D" "$cache"
@@ -19,7 +20,7 @@ flatpak() {
     local app=$W/app
     command flatpak build-init "$app" $id org.freedesktop.Sdk org.freedesktop.Platform 26.08
     mkdir -p "$app/files/lib"; cp -r bin "$app/files/lib/audio-book-studio"
-    mkdir -p "$app/files/share/licenses/$id"; cp ../licenses/* "$app/files/share/licenses/$id/"
+    mkdir -p "$app/files/share/licenses/$id"; cp ../licenses/* ../NOTICE "$app/files/share/licenses/$id/"
     mkdir -p "$app/files/bin"; ln -s ../lib/audio-book-studio/audio-book-studio "$app/files/bin/audio-book-studio"
     install -Dm644 ../packaging/$id.svg -t "$app/files/share/icons/hicolor/scalable/apps"
     mkdir -p "$app/files/share/applications"; desktop "$app/files/share/applications/$id.desktop"
@@ -37,8 +38,8 @@ appimage() { # also leaves its folder in the cache, for tests
     cp packaging/collect.sh "$cache/collect-odin.sh"
     command flatpak run --user --no-documents-portal --filesystem="$cache" --command=bash org.freedesktop.Platform//26.08 "$cache/collect-odin.sh" "$app"
     cp -r bin/. "$app/bin/"
-    mkdir -p "$app/share/licenses/audio-book-studio"; cp ../licenses/* "$app/share/licenses/audio-book-studio/"
-    python3 tools/release.py tools linux "$app/bin/parts/ffmpeg"
+    mkdir -p "$app/share/licenses/audio-book-studio"; cp ../licenses/* ../NOTICE "$app/share/licenses/audio-book-studio/"
+    python3 tools/release.py tools linux "$app/bin/parts/ffmpeg" "$("$app/bin/parts/ffmpeg/bin/ffmpeg" -version | sed -n '1s/ffmpeg version n*\([0-9.]*\).*/\1/p')"
     rm -rf build/linux/ffmpeg; cp -r "$app/bin/parts/ffmpeg" build/linux/ffmpeg
     install -m755 packaging/AppRun "$app/"
     install -m644 ../packaging/$id.svg "$app/"; desktop "$app/$id.desktop"
@@ -54,10 +55,10 @@ windows() {
     cp build/windows/AudioBookStudio.exe "$W/"
     mkdir -p "$cache/odin-app"
     python3 packaging/collect_windows.py "$cache/root/ucrt64" "$W/AudioBookStudio.exe" build/windows/parts "$app"
-    python3 tools/release.py tools windows "$app/parts/ffmpeg"
+    python3 tools/release.py tools windows "$app/parts/ffmpeg" "$(sed -n 's/^ffmpeg \([0-9.]*\).*/\1/p' "$cache/packages.txt")"
     rm -rf build/windows/ffmpeg; cp -r "$app/parts/ffmpeg" build/windows/ffmpeg
     cp update.json "$app/"; echo "$VERSION" > "$app/version"
-    mkdir -p "$app/licenses/audio-book-studio"; cp ../licenses/* "$app/licenses/audio-book-studio/"
+    mkdir -p "$app/licenses/audio-book-studio"; cp ../licenses/* ../NOTICE "$app/licenses/audio-book-studio/"
     python3 ../packaging/windows/msix.py pack "$app" "$VERSION" "$D/AudioBookStudio-$VERSION-store.msix"
     python3 packaging/portableapps/make.py "$app" "$VERSION" "$D"
 }

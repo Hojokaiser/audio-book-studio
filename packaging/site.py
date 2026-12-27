@@ -15,7 +15,7 @@ elif what == "coffee":
     s = re.sub(r'(<a class="coffee-link" href="#coffee")( hidden)?>', rf"\1{hide}>", s)
     s = re.sub(r'(id="coffee")( hidden)?>', rf"\1{hide}>", s)
     s = re.sub(r'(id="coffee-button" href=")[^"]*', lambda m: m[1] + value, s)
-    s = re.sub(r'(id="end" style="--above:)[^"]*', r"\g<1>" + ("var(--amber)" if value else "#101020"), s)
+    s = re.sub(r'(id="end" style="--above:)[^"]*', r"\g<1>" + ("var(--bg)" if value else "#101020"), s)
 else:
     sys.exit(__doc__)
 page.write_text(s)

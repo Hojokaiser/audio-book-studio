@@ -1,0 +1,40 @@
+AUDIO BOOK STUDIO
+Copyright 2026 Hojokaiser
+
+Audio Book Studio is free and open source software. There is no paid version.
+You may use it for anything, also for paid work. You may copy it, change it,
+compile it and pass it on under the GNU General Public License, version 3, as
+published by the Free Software Foundation. The full text is in the file LICENSE.
+Whoever passes the app on, changed or not, for money or not, must give the
+source code too, under the same licence, and must keep the credit described
+below. If you paid someone for this app, you still have all these rights.
+
+This program comes without any warranty. See the GNU General Public License.
+You are responsible for the books you make and for the laws where you are.
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU GENERAL PUBLIC LICENSE, VERSION 3
+
+a) Credit stays (section 7b). The app credits its author with these words and
+   a link or QR code to the app's page:
+
+       Made with free open source app:
+       Audio Book Studio
+       https://hojokaiser.github.io/audio-book-studio/
+
+   This credit must be preserved, readable and not hidden or covered, in the
+   app and in every changed version of it, wherever the app shows it: on its
+   opening screen and in its information window. The app puts no credit into
+   the audiobooks it makes.
+
+b) Changed versions say so (section 7c). A changed version must be clearly
+   marked as changed, and must not be presented as the original.
+
+c) Names (section 7e). This licence gives no right to use the name Hojokaiser,
+   or the name or icon of Audio Book Studio, for another product. Showing the
+   credit described in a) is always allowed.
+
+What you make with the app is yours: your audiobooks, covers, names and
+projects do not have to be shared with anyone.
+
+Programs and libraries of others that come with the app keep their own names
+and licences: see licenses/README.md.

@@ -12,6 +12,7 @@
  "lookup-window": ["Editions", "The list of editions with their covers", ["lookup_view"]],
  "encoder-window": ["Encoder setup", "Choosing your own fdkaac or exhale", ["encoder_view"]],
  "export-window": ["Export window", "Where the books go, and progress", ["export"]],
+ "maker": ["Credit", "Who made this app, sealed", ["core/credit/*"]],
  "website": ["Website", "The buttons and code that lead to the website", ["site_view"]],
  "player": ["Player", "Listening to files and chapters", ["player"]],
  "files": ["Files", "Adding files, opening and saving projects", ["files", "dialogs"]],

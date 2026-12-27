@@ -33,7 +33,10 @@ connect :: proc(mix: map[string]parts.Part) -> (err: string) {
 		append(&takes, Take(take))
 	}
 	for take in takes {
-		if miss := take(proc(name: string) -> rawptr {return things[name]}); miss != "" do return fmt.aprintf("%s is missing", miss)
+		if miss := take(proc(name: string) -> rawptr {return things[name]}); miss != "" {
+			if strings.has_prefix(miss, "credit.") do return "This copy was changed. The real app is free, for everyone: hojokaiser.github.io/audio-book-studio"
+			return fmt.aprintf("%s is missing", miss)
+		}
 	}
 	return things["main.run_app"] == nil ? "the window is missing" : ""
 }

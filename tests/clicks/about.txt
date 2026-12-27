@@ -1,0 +1,10 @@
+# The credit in the information window, as sealed.
+sleep 200
+click [Components and updates]
+sleep 300
+move Set up
+wheel -4
+sleep 200
+expect Made with free open source app: Audio Book Studio
+expect By Hojokaiser, hojokaiser.github.io/audio-book-studio
+shot about.bmp

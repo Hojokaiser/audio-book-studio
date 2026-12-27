@@ -27,7 +27,7 @@ People download one program. Inside are a small start program and these parts, e
 | `player` | Player: Listening to files and chapters | `player` |
 | `files` | Files: Adding files, opening and saving projects | `files`, `dialogs` |
 | `messages` | Messages: Questions, short messages and background work | `modals` |
-| `components` | Parts and updates: This list and its updates | `components_view`, `core/parts/*`, `core/updates/*` |
+| `components` | Components and updates: This list and its updates | `components_view`, `core/parts/*`, `core/updates/*` |
 | `look` | Look: Buttons, text, icons and fonts | `kit/*` |
 | `project` | Project: Books, chapters and their order | `core/model/*` |
 | `sound-reading` | Sound: reading: Reading files and finding pauses | `core/audio/reading`, `core/audio/pauses` |
@@ -58,6 +58,19 @@ For every fix:
 Users see "1 part can be updated" and press Update. A fix inside one part is usually 130 to 550 KB.
 Keep `odin/released.json`: it remembers which version had which content.
 
+### Components from other makers
+
+FFmpeg does not go through your website. `core/updates/components` asks its source (`FFMPEG` in that file: the BtbN builds, listed on
+ffmpeg.org), compares version and day, loads the file, checks its size and SHA-256 sum against the source's list, unpacks it, and tries it before it is used.
+It offers a new version of FFmpeg at once, and a newer build of the same version only after 30 days. If the source moves, change `FFMPEG`,
+or put `"ffmpeg": "https://…"` into `update.json`. The checksum comes from the same source, so it shows damage; it is not a signature.
+
+Everything is kept in the data folder under `parts`. In the PortableApps.com version that is `Data\parts`, so nothing is written elsewhere
+on the computer. Flatpak and Store versions get FFmpeg with their own updates. fdkaac and exhale have no ready programs at their source.
+
+`tests/clicks/components.py <folder of an unpacked AppImage> <work folder>` plays good, damaged and cancelled updates without internet.
+`tests/clicks/run.sh <AppRun> <work folder> components` loads the real one.
+
 ### How it works
 
 - `tools/split.py` gives every part its own files in full, and of all others only the form of what it uses. So if a fix changes only what
@@ -65,7 +78,7 @@ Keep `odin/released.json`: it remembers which version had which content.
 - `start/start.odin` picks the newest parts that fit together, loads and connects them.
 - `src/core/updates` takes only parts signed with your key, and tries them in a separate process before they are used.
 - If the program crashes within 3 seconds of starting with updated parts, the next start goes back to the parts it came with.
-  Users can also go back part by part under "Parts and updates", or start with `--built-in`.
+  Users can also go back part by part under "Components and updates", or start with `--built-in`.
 - The start program, SDL3 and curl are not parts. A change there needs a new full version.
 - Flatpak and Microsoft Store versions do not update themselves this way. Those systems already load only changed files or blocks.
 
@@ -127,5 +140,6 @@ The Python edition has no updates of single parts for the AppImage. The Odin edi
 ## Website
 
 The pages are in `docs/`; GitHub shows them at https://hojokaiser.github.io/audio-book-studio/ after every push. `packaging/site.py version <version>` sets the
-download links after a release, `packaging/site.py coffee <address>` shows the coffee section. The app only knows the address of the
-website (`SITE` in `site_view.odin`), so none of this needs a new version of the app. If the address itself changes, run `packaging/qr.py`.
+download links after a release, `packaging/site.py coffee <address>` shows the coffee section. The app takes the
+address of the website, the QR code and the coffee link only from the sealed `credit/credit.txt` (`core/credit`). To change them, edit that file, run
+`packaging/qr.py` if the page changed, and seal it again with the maker's key. Such a change needs a new version of the app.

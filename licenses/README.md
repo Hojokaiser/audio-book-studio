@@ -1,8 +1,9 @@
 # Licences
 
-**Audio Book Studio** is free, open-source software: Copyright (C) 2026 Audio Book Studio contributors.
-You can use, copy, change and pass it on without paying anything, under the GNU General Public License, version 3 or (at your
-option) any later version (`GPL-3.txt`). If you pass on a changed version, it has to stay open source under the same licence.
+**Audio Book Studio** is free, open-source software: Copyright (C) 2026 Hojokaiser.
+You can use, copy, change and pass it on without paying anything, under the GNU General Public License, version 3
+(`GPL-3.txt`). If you pass it on, changed or not, it has to stay open source under the same licence and keep the credit described in
+[NOTICE](../NOTICE).
 It comes with no warranty.
 
 ## What is inside
