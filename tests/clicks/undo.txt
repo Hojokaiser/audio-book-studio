@@ -1,0 +1,20 @@
+# The message with Undo stays while the mouse is on it, and goes when the mouse has left.
+load @BOOKS@/shelf/The Lost Lighthouse
+wait
+click Skip these steps
+click (bin 02 The Storm part 1.mp3)
+sleep 300
+absent (bin 02 The Storm part 1.mp3)
+move Undo
+sleep 11000
+expect removed. The file is still
+press
+idle
+release
+sleep 300
+expect (bin 02 The Storm part 1.mp3)
+click (bin 02 The Storm part 1.mp3)
+sleep 300
+move 5,300
+sleep 9500
+absent removed. The file is still

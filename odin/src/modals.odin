@@ -131,8 +131,9 @@ on_toast :: proc() -> bool {
 }
 
 draw_toasts :: proc(bottom: f32) {
-	clear(&covered)
 	now := sdl.GetTicks()
+	if on_toast() do for &t in app.toasts do t.until = max(t.until, now + 2000) // not away from under the mouse
+	clear(&covered)
 	#reverse for t, i in app.toasts do if t.until <= now do drop_toast(i)
 	y := bottom - 14
 	#reverse for t, i in app.toasts {
