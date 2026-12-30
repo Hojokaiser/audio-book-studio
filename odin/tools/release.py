@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KEY = pathlib.Path(os.environ.get("ABS_KEY", pathlib.Path.home() / ".config/audio-book-studio-release/key.pem"))
+KEY = pathlib.Path(os.environ.get("ABS_KEY", ROOT.parent / "keys/update.pem"))
 CONFIG = pathlib.Path(os.environ.get("ABS_UPDATE_JSON", ROOT / "update.json"))
 OUT = pathlib.Path(os.environ.get("ABS_UPDATES", ROOT.parent / "dist/updates"))
 
@@ -63,7 +63,7 @@ def pack(systems):
     offers = {(x["id"], x["system"]): x for x in json.loads(known.read_text())["parts"]} if known.exists() else {}
     notes, new = os.environ.get("NOTES", ""), []
     for system in systems:
-        folders = [d for d in (ROOT / "build" / system / "parts").iterdir()] + [ROOT / "build" / system / "ffmpeg"]
+        folders = (ROOT / "build" / system / "parts").iterdir()  # FFmpeg is not among them: it comes from its own source
         for d in sorted(x for x in folders if (x / "part.json").exists()):
             p = json.loads((d / "part.json").read_text())
             name = f"{p['id']}-{p['version']}-{system}.abspart"

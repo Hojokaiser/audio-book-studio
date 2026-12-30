@@ -17,6 +17,7 @@ Dialog :: struct {
 	open:     bool,
 	lock:     sync.Mutex,
 	filter:   [1]sdl.DialogFileFilter,
+	start:    cstring,
 	failed:   bool,
 }
 @(private = "file")
@@ -59,7 +60,8 @@ choose :: proc(way: Way, name, exts: string, fn: proc(paths: []string), at := ""
 		return
 	}
 	d.filter[0] = {strings.clone_to_cstring(name), strings.clone_to_cstring(exts != "" ? exts : "*")}
-	start: cstring = at != "" ? strings.clone_to_cstring(at) : nil
+	d.start = at != "" ? strings.clone_to_cstring(at) : nil
+	start := d.start
 	switch way {
 	case .One, .Many: sdl.ShowOpenFileDialog(answered, nil, kit.ui.window, &d.filter[0], 1, start, way == .Many)
 	case .Folder: sdl.ShowOpenFolderDialog(answered, nil, kit.ui.window, start, false)
@@ -74,6 +76,10 @@ poll_dialog :: proc() {
 	sync.unlock(&d.lock)
 	if !ready do return
 	d.open = false
+	delete(d.filter[0].name)
+	delete(d.filter[0].pattern)
+	delete(d.start)
+	d.filter, d.start = {}, nil
 	if d.failed do message("Could not open the file window", string(sdl.GetError()))
 	else if len(d.paths) > 0 do d.fn(d.paths[:])
 }

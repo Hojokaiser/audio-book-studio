@@ -2,6 +2,7 @@ package main
 
 // Windows above the main one, short messages, and work in the background.
 
+import "base:runtime"
 import "core/model"
 import "core/run"
 import "core:fmt"
@@ -99,6 +100,8 @@ draw_ask :: proc() {
 	close_modal(draw_ask)
 	scroll = {}
 	if a.answer != nil do a.answer(pick)
+	delete(a.title)
+	delete(a.body)
 }
 
 // ---------------------------------------------------------------- short messages at the bottom
@@ -109,8 +112,13 @@ Toast :: struct {
 }
 
 toast :: proc(text: string, label := "", act: proc() = nil) {
-	if len(app.toasts) > 2 do ordered_remove(&app.toasts, 0)
+	if len(app.toasts) > 2 do drop_toast(0)
 	append(&app.toasts, Toast{strings.clone(text), label, act, sdl.GetTicks() + (label != "" ? 8000 : 4500)})
+}
+
+drop_toast :: proc(i: int) {
+	delete(app.toasts[i].text)
+	ordered_remove(&app.toasts, i)
 }
 
 @(private = "file")
@@ -125,7 +133,7 @@ on_toast :: proc() -> bool {
 draw_toasts :: proc(bottom: f32) {
 	clear(&covered)
 	now := sdl.GetTicks()
-	#reverse for t, i in app.toasts do if t.until <= now do ordered_remove(&app.toasts, i)
+	#reverse for t, i in app.toasts do if t.until <= now do drop_toast(i)
 	y := bottom - 14
 	#reverse for t, i in app.toasts {
 		more: f32 = t.label != "" ? kit.button_width(t.label) + 12 : 0
@@ -137,7 +145,7 @@ draw_toasts :: proc(bottom: f32) {
 		append(&covered, kit.Rect{x, y, w, 40})
 		kit.text(t.text, x + 18, y + 20, kit.FG, 13, w = w - 34 - more)
 		if t.label != "" && kit.button({x + w - more - 2, y + 4, more - 8, 32}, t.label, name = t.text) {
-			ordered_remove(&app.toasts, i)
+			drop_toast(i)
 			t.act()
 			return
 		}
@@ -172,16 +180,32 @@ Job :: struct {
 	data:            rawptr,
 }
 
-start_job :: proc(j: Job) {
-	k := new(Job)
+// Its texts are copied, so they may be short-lived. What it needs besides is made between new_job and run_job, in job_memory.
+start_job :: proc(j: Job) {run_job(new_job(j))}
+
+job_memory :: proc(j: ^Job) -> runtime.Allocator {return virtual.arena_allocator(&j.arena)}
+
+new_job :: proc(j: Job) -> ^Job {
+	k := new(Job, heap())
 	k^ = j
+	context.allocator = job_memory(k)
+	k.path, k.book = strings.clone(j.path), strings.clone(j.book)
+	k.paths = make([]string, len(j.paths))
+	for p, i in j.paths do k.paths[i] = strings.clone(p)
+	return k
+}
+
+run_job :: proc(k: ^Job) {
+	context.allocator = heap()
 	k.text = strings.clone("Starting")
 	append(&app.jobs, k)
 	if !k.quiet do open_modal(draw_job)
 	k.thread = thread.create_and_start_with_data(k, proc(d: rawptr) {
+		defer run.leave()
 		k := (^Job)(d)
-		context.allocator = virtual.arena_allocator(&k.arena)
+		context.allocator = job_memory(k)
 		k.work(k)
+		k.err = strings.clone(k.err) // it may be short-lived
 		sync.atomic_store(&k.finished, true)
 		kit.wake()
 	}, run.here())
@@ -215,11 +239,44 @@ poll_jobs :: proc() {
 		thread.destroy(j.thread)
 		ordered_remove(&app.jobs, i)
 		if !j.quiet do close_modal(draw_job)
+		context.allocator = heap()
 		if j.err != "" && j.err != run.CANCELLED && !j.quiet do message(fmt.tprintf("%s did not finish", j.title), j.err)
 		else if j.err == "" || j.quiet do j.done(j)
 		virtual.arena_destroy(&j.arena)
 		delete(j.text)
 		free(j)
+	}
+}
+
+// The user closes the main window. Returns true if nothing is in the way: only a question waits for its answer.
+make_way :: proc() -> bool {
+	#reverse for m, i in app.modals do if m != draw_ask && m != draw_job do ordered_remove(&app.modals, i)
+	for len(asks) > 0 && raw_data(asks[len(asks) - 1].buttons) == raw_data(OK) {
+		a := pop(&asks)
+		close_modal(draw_ask)
+		delete(a.title)
+		delete(a.body)
+	}
+	return len(app.modals) == 0
+}
+
+// Stop the work the user is waiting for. Returns whether there is any.
+stop_work :: proc() -> (busy: bool) {
+	for j in app.jobs do if !j.quiet do j.stop, busy = true, true
+	return
+}
+
+// The program ends: all work stops, and tidies up behind itself.
+end_jobs :: proc() {
+	for j in app.jobs do j.stop = true
+	run.end_all()
+	for t := sdl.GetTicks(); len(app.jobs) + len(app.later) > 0 && sdl.GetTicks() - t < 5000; {
+		#reverse for j, i in app.jobs do if sync.atomic_load(&j.finished) {
+			thread.join(j.thread)
+			ordered_remove(&app.jobs, i)
+		}
+		run_later()
+		sdl.Delay(10)
 	}
 }
 

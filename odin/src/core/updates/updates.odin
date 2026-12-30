@@ -60,6 +60,7 @@ load :: proc(url, to: string, most: int, p: run.Progress, from, share: f64, text
 	for {
 		state, _ := os.process_wait(c.process, 60 * time.Millisecond)
 		if state.exited {
+			run.ended(c.process)
 			c.process = {}
 			run.finish(&c)
 			return state.exit_code == 0 ? "" : "Could not load the update. Check your connection and try again."

@@ -14,6 +14,7 @@ import concurrent.futures as cf, fnmatch, hashlib, json, os, pathlib, re, shutil
 import memory
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+NO_PATHS = "-source-code-locations:filename"  # or the folders of this computer would be in every library
 BUILD, SRC = ROOT / "build", ROOT / "src"
 ODIN = os.environ.get("ODIN") or os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../../tools/odin/odin"))
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "audio-book-studio-build"
@@ -155,8 +156,15 @@ part_give :: proc(give: proc(name: string, at: rawptr)) {
 	zz_give(give)
 ''' + "".join(f"\tzz_{i}.zz_give(give)\n" for i in range(len(rest))) + '''}
 
+// The short-lived memory this part has for the thread that ends now.
+part_leave :: proc() {
+	runtime.run_thread_local_cleaners()
+	runtime.default_temp_allocator_destroy(&runtime.global_default_temp_allocator_data)
+}
+
 @(export)
 part_take :: proc(get: proc(name: string) -> rawptr) -> string {
+	if on := get("run.on_leave"); on != nil do (proc(p: proc()))(on)(part_leave)
 	if s := zz_take(get); s != "" do return s
 ''' + "".join(f'\tif s := zz_{i}.zz_take(get); s != "" do return s\n' for i in range(len(rest))) + '''	return ""
 }
@@ -193,7 +201,7 @@ def following(v):
 def compile_part(system, ident, key):
     out = BUILD / system / "parts" / ident
     lib = out / (ident + (".dll" if system == "windows" else ".so"))
-    mark = BUILD / system / "keys" / ident
+    mark, key = BUILD / system / "keys" / ident, key + NO_PATHS
     if lib.exists() and mark.exists() and mark.read_text() == key:
         return False
     if out.exists():
@@ -201,7 +209,7 @@ def compile_part(system, ident, key):
     out.mkdir(parents=True)
     src = BUILD / system / "tree" / ident / "src"
     if system == "linux":
-        cmd = sdk(ODIN, "build", src, "-build-mode:dll", f"-out:{lib}", "-o:speed", "-thread-count:2", '"-extra-linker-flags:-s -Wl,-Bsymbolic"')
+        cmd = sdk(ODIN, "build", src, "-build-mode:dll", f"-out:{lib}", "-o:speed", NO_PATHS, "-thread-count:2", '"-extra-linker-flags:-s -Wl,-Bsymbolic"')
         r = subprocess.run(cmd, capture_output=True, text=True)
     else:
         r = subprocess.run([ROOT / "build-windows.sh", "part", src, lib], capture_output=True, text=True)
@@ -214,13 +222,13 @@ def compile_part(system, ident, key):
 
 
 def compile_start(system, compiler):
-    h = hashlib.sha256(compiler.encode())
+    h = hashlib.sha256((compiler + NO_PATHS).encode())
     for p in [*sorted((ROOT / "start").glob("*.odin")), *sorted((SRC / "core/parts").glob("*.odin")), *sorted((SRC / "core/run").glob("*.odin"))]:
         h.update(p.read_bytes())
     out, mark = BUILD / system / ("AudioBookStudio.exe" if system == "windows" else "audio-book-studio"), BUILD / system / "keys/start"
     if out.exists() and mark.exists() and mark.read_text() == h.hexdigest():
         return False
-    cmd = [ROOT / "build-windows.sh", "start", out] if system == "windows" else sdk(ODIN, "build", ROOT / "start", f"-out:{out}", "-o:speed", "-extra-linker-flags:-s")
+    cmd = [ROOT / "build-windows.sh", "start", out] if system == "windows" else sdk(ODIN, "build", ROOT / "start", f"-out:{out}", "-o:speed", NO_PATHS, "-extra-linker-flags:-s")
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode or not out.exists():
         raise RuntimeError(f"start: {(r.stdout + r.stderr)[-3000:]}")

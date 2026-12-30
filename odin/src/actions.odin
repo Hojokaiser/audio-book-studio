@@ -97,7 +97,7 @@ remove_all :: proc() {
 	push()
 	p := &app.p
 	out := p.out
-	app.p = model.empty()
+	use_project(model.empty(), new_memory())
 	app.p.out = out
 	player_stop()
 	changed()

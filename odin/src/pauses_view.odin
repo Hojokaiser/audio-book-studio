@@ -33,7 +33,7 @@ draw_pauses :: proc() {
 		close_modal(draw_pauses)
 		i := model.file_at(&app.p, file)
 		if i < 0 do return
-		start_job({title = "Finding pauses", p = copy_project(), n = i, book = file, x = pause, number = max(1000, int(apart * 60000)), work = proc(j: ^Job) {
+		j := new_job({title = "Finding pauses", n = i, book = file, x = pause, number = max(1000, int(apart * 60000)), work = proc(j: ^Job) {
 			f := j.p.files[j.n]
 			j.places, j.err = audio.silences(f.path, f.duration, j.x, j.number, progress(j))
 		}, done = proc(j: ^Job) {
@@ -47,5 +47,8 @@ draw_pauses :: proc() {
 			changed()
 			toast(fmt.tprintf("%d chapter%s added", n, plural(n)), "Undo", do_undo)
 		}})
+		context.allocator = job_memory(j)
+		j.p = copy_project()
+		run_job(j)
 	}
 }

@@ -43,8 +43,8 @@ People download one program. Inside are a small start program and these parts, e
 
 Once, before the first release:
 
-1. Choose a web folder for the update files, and run `odin/release.sh setup https://address-of-that-folder`. This makes your signing key in
-   `~/.config/audio-book-studio-release/`. Keep a copy in a safe place and never share it: whoever has it can send programs to your users.
+1. Choose a web folder for the update files, and run `odin/release.sh setup https://address-of-that-folder`. This makes your signing key,
+   `keys/update.pem`, which Git ignores. Keep a copy in a safe place and never share it: whoever has it can send programs to your users.
 2. Run `odin/package.sh`. From then on the packages know the address. Versions made before cannot update themselves.
 
 For every fix:
@@ -53,7 +53,7 @@ For every fix:
 2. Test: `odin/build.sh run`, `ABS_ODIN=$PWD/odin/bin/audio-book-studio tests/run.sh`, and `tests/clicks/run.sh odin/bin/audio-book-studio /tmp/clicks`,
    which clicks through the window by itself. Five of those scripts need the internet.
 3. `odin/release.sh "What is new"` finds the parts that changed, gives them the next version, signs them and puts them into `dist/updates/`.
-4. Upload the new files there, and `index.json` last.
+4. `odin/release.sh upload` puts the new files on GitHub, in the release named `parts`, and `index.json` last.
 
 Users see "1 part can be updated" and press Update. A fix inside one part is usually 130 to 550 KB.
 Keep `odin/released.json`: it remembers which version had which content.
@@ -70,6 +70,7 @@ on the computer. Flatpak and Store versions get FFmpeg with their own updates. f
 
 `tests/clicks/components.py <folder of an unpacked AppImage> <work folder>` plays good, damaged and cancelled updates without internet.
 `tests/clicks/run.sh <AppRun> <work folder> components` loads the real one.
+`tests/clicks/updates.py`, with the same two folders, does the same for the parts of the program itself.
 
 ### How it works
 
@@ -143,3 +144,11 @@ The pages are in `docs/`; GitHub shows them at https://hojokaiser.github.io/audi
 download links after a release, `packaging/site.py coffee <address>` shows the coffee section. The app takes the
 address of the website, the QR code and the coffee link only from the sealed `credit/credit.txt` (`core/credit`). To change them, edit that file, run
 `packaging/qr.py` if the page changed, and seal it again with the maker's key. Such a change needs a new version of the app.
+
+## Staying small, and closing properly
+
+- A thread starts with `defer run.leave()`: every part then gives back the memory it used for that thread.
+- Other programs are started and awaited through `core/run` only, so that closing the app ends them too.
+- A project has memory of its own (`read_project`, `use_project`), and its texts are kept once each (`model.keep`).
+- What a frame may still be drawing is freed with `later()`.
+- `tests/closing.py` adds books again and again, and closes the app in the middle of an export.

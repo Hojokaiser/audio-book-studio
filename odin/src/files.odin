@@ -42,13 +42,11 @@ to_open: string
 // Add audio, or open a project if that is what came.
 load :: proc(paths: []string, as_book := false, into := "") {
 	if len(paths) == 1 && strings.has_suffix(paths[0], PROJECT) {
-		to_open = strings.clone(paths[0])
+		to_open = model.kept(paths[0])
 		guard(proc() {open_path(to_open)})
 		return
 	}
-	list := make([]string, len(paths))
-	for p, i in paths do list[i] = strings.clone(p)
-	start_job({title = "Reading files", paths = list, flag = as_book, book = strings.clone(into), work = read_files, done = files_read})
+	start_job({title = "Reading files", paths = paths, flag = as_book, book = into, work = read_files, done = files_read})
 }
 
 @(private = "file")
@@ -63,6 +61,7 @@ read_files :: proc(j: ^Job) {
 	s.good, s.bad = make([]string, len(s.files)), make([]string, len(s.files))
 	ts: [4]^thread.Thread
 	for &t in ts do t = thread.create_and_start_with_data(&s, proc(d: rawptr) {
+		defer run.leave()
 		s := (^Shared)(d)
 		keep := context.allocator
 		for {
@@ -92,24 +91,28 @@ read_files :: proc(j: ^Job) {
 
 @(private = "file")
 files_read :: proc(j: ^Job) {
+	mine := virtual.arena_allocator(app.home) // what comes in belongs to the project
 	files := make([dynamic]model.File, context.temp_allocator)
 	for t in j.good do if t != "" {
 		f: model.File
-		if json.unmarshal_string(t, &f) == nil do append(&files, f)
+		if json.unmarshal_string(t, &f, allocator = mine) == nil do append(&files, f)
 	}
 	bad := make([dynamic]string, context.temp_allocator)
 	for t in j.bad do if t != "" do append(&bad, t)
 	if len(files) > 0 {
 		first, before := len(app.p.files) == 0, len(app.p.books)
 		push()
+		context.allocator = mine
 		if first do app.p.out.apart = encoders.setting("export_as", "books") != "one"
 		if j.book != "" && model.book_at(&app.p, j.book) >= 0 do model.add_to(&app.p, files[:], j.book)
 		else do model.add_files(&app.p, files[:], j.flag)
 		if model.apart(&app.p) do model.title_books(&app.p)
+		model.keep(&app.p)
+		context.allocator = heap()
 		changed()
 		news := make([dynamic]string, context.temp_allocator)
 		for b in app.p.books do for f in files {
-			if i := model.file_at(&app.p, f.id); app.p.files[i].book == b.id {
+			if i := model.file_at(&app.p, f.id); i >= 0 && app.p.files[i].book == b.id {
 				append(&news, b.id)
 				break
 			}
@@ -131,7 +134,7 @@ open_dialog :: proc() {
 
 open_path :: proc(path: string) {
 	data, err := os.read_entire_file(path, context.temp_allocator)
-	p, ok := model.from_json(string(data))
+	p, home, ok := read_project(string(data))
 	if err != nil || !ok {
 		message("Could not open this project", model.base_name(path))
 		return
@@ -142,7 +145,8 @@ open_path :: proc(path: string) {
 	model.settle(&p)
 	player_stop()
 	stop_rename()
-	app.p, app.path, app.sel = p, strings.clone(path), ""
+	use_project(p, home)
+	app.path, app.sel = model.kept(path), ""
 	app.filter = ""
 	clear(&app.shut)
 	clear_tips()
@@ -177,7 +181,7 @@ save_to :: proc(path: string) {
 		message("Could not save", fmt.tprintf("%v", err))
 		return
 	}
-	app.path = strings.clone(path)
+	app.path = model.kept(path)
 	changed(false, true)
 	toast("Project saved")
 	if after_save != nil {

@@ -17,7 +17,7 @@ object() { # object <source> <out.obj> [options]
   src=$1 obj=$2; shift 2
   flatpak run --user --no-documents-portal --filesystem="$PWD" --filesystem="$(realpath ../credit)" --filesystem="$O" --filesystem="$cache" --env=ODIN_ROOT="$R/" \
     --command=sh org.freedesktop.Sdk//26.08 -c "export PATH=/usr/lib/sdk/llvm22/bin:\$PATH
-    $ODIN build $src -target:windows_amd64 -build-mode:obj -o:speed -thread-count:2 -out:$obj $*"
+    $ODIN build $src -target:windows_amd64 -build-mode:obj -o:speed -source-code-locations:filename -thread-count:2 -out:$obj $*"
 }
 chkstk=-Wl,-Xlink=-alternatename:__chkstk=___chkstk_ms   # the same thing under Microsoft's name
 libs="-lbcrypt -lntdll -luserenv -lsynchronization -lws2_32 -lole32"
@@ -31,7 +31,7 @@ prepare)
   for x in "$O"/vendor/*; do [ "${x##*/}" = stb ] || ln -s "$x" "$R/vendor/"; done
   cp -r "$O/vendor/stb/." "$R/vendor/stb/"
   for x in image truetype image_resize2 image_write rect_pack; do
-    "$M-clang" -O2 -c "$O/vendor/stb/src/stb_$x.c" -o "$W/stb_$x.o"
+    "$M-clang" -O2 "-ffile-prefix-map=$O/=" -c "$O/vendor/stb/src/stb_$x.c" -o "$W/stb_$x.o"
     : > "$R/vendor/stb/lib/stb_$x.lib"
   done
   rm -f "$W/libstb.a"; "$M-ar" rcs "$W/libstb.a" "$W"/stb_*.o

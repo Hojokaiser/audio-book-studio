@@ -43,6 +43,7 @@ Run :: struct {
 	next:             int,
 	stop, busy, told: bool,
 	at:               u64,
+	arena:            virtual.Arena, // all of it
 }
 @(private = "file")
 now: ^Run
@@ -51,7 +52,15 @@ exporting :: proc() -> bool {return now != nil && now.busy}
 export_shown :: proc() -> bool {return now != nil}
 
 // The result has been seen: back to the files.
-close_export :: proc() {if !exporting() do now = nil}
+close_export :: proc() {
+	if exporting() || now == nil do return
+	later(now, proc(d: rawptr) -> bool {
+		virtual.arena_destroy(&(^Run)(d).arena)
+		free(d, heap())
+		return true
+	})
+	now = nil
+}
 
 // A file name made of a title.
 file_title :: proc(t: string) -> string {
@@ -116,7 +125,9 @@ export :: proc() {
 }
 
 export_to :: proc(paths: []string) {
-	r := new(Run)
+	close_export()
+	r := new(Run, heap())
+	context.allocator = virtual.arena_allocator(&r.arena)
 	p := copy_project()
 	titles := make([]string, len(paths), context.temp_allocator)
 	for &t, i in titles do t = model.apart(&app.p) ? book_title(app.p.books[i].id) : book_title("")
@@ -128,6 +139,7 @@ export_to :: proc(paths: []string) {
 		for f in u.files do r.files[f.id] = new(f64)
 	}
 	for _, v in r.files do v^ = -1
+	context.allocator = heap()
 	now = r
 	scroll = {}
 	end_steps(.Files)
@@ -164,8 +176,9 @@ work :: proc(j: ^Job) {
 	if audio.enough(model.dir_name(r.units[0].path), need) != "" do most = 1
 	ts := make([]^thread.Thread, min(most, len(r.units)))
 	for &t in ts do t = thread.create_and_start_with_data(r, proc(d: rawptr) {
+		defer run.leave()
 		r := (^Run)(d)
-		keep := heap()
+		keep := virtual.arena_allocator(&r.arena)
 		for {
 			i := sync.atomic_add(&r.next, 1)
 			if i >= len(r.units) do return
@@ -209,12 +222,12 @@ finished :: proc(j: ^Job) {
 	if done > 0 {
 		u: Unit
 		for x in r.units do if x.state == .Done do u = x
-		shown = u.path
+		shown = model.kept(u.path)
 		s := done == 1 ? fmt.tprintf("Saved %s with %d chapter%s%s", model.base_name(u.path), u.n, plural(u.n), u.pl.converted == 0 ? ", without re-encoding" : "") : fmt.tprintf("%d books saved", done)
 		toast(s, "Show", proc() {reveal(shown)})
 	}
 	if len(bad) > 0 do message("Exporting did not finish", strings.join(bad[:], "\n\n", context.temp_allocator))
-	if done == 0 do now = nil // back to the files
+	if done == 0 do close_export() // back to the files
 }
 
 stop_export :: proc() {if now != nil do sync.atomic_store(&now.stop, true)}
@@ -254,7 +267,7 @@ draw_export :: proc(r: kit.Rect) {
 	if kit.button({x + w - b - 12, r.y + 14, b, 32}, label, style = e.busy ? .Danger : .Normal, on = !(e.busy && stopping)) {
 		if e.busy do stop_export()
 		else {
-			now = nil
+			close_export()
 			return
 		}
 	}

@@ -8,6 +8,7 @@ import concurrent.futures as cf, hashlib, http.server, io, json, os, pathlib, sh
 app, work = (pathlib.Path(x).resolve() for x in sys.argv[1:3])
 shutil.rmtree(work, ignore_errors=True)
 work.mkdir(parents=True)
+SLOW = int(os.environ.get("ABS_PATIENCE", 1))
 ENCODERS = " A....D aac  x\n A....D libopus  x\n A....D flac  x\n"
 MP3 = " A....D libmp3lame  x\n"
 
@@ -28,7 +29,7 @@ def archive(text=ENCODERS + MP3, code=0, evil=False):
 
 
 GOOD = archive()
-FILES = {"good": GOOD, "sum": GOOD, "cut": GOOD, "slow": GOOD * 400, "new": GOOD, "evil": archive(evil=True), "broken": archive(code=1),
+FILES = {"good": GOOD, "sum": GOOD, "cut": GOOD, "slow": GOOD * 400, "new": GOOD, "told": GOOD, "evil": archive(evil=True), "broken": archive(code=1),
          "nomp3": archive(ENCODERS), "junk": os.urandom(5000)}
 
 
@@ -57,7 +58,7 @@ class Source(http.server.BaseHTTPRequestHandler):
             elif what == "file" and case == "slow":
                 for i in range(0, len(data), 4000):
                     self.wfile.write(data[i:i + 4000])
-                    time.sleep(0.2)
+                    time.sleep(0.2 * SLOW)
             else:
                 self.wfile.write(data)
         except OSError:
@@ -88,9 +89,9 @@ def play(case, script, again=False):
         p.unlink()
         p.write_text(json.dumps(x))
     (d / "s.txt").write_text(script)
-    env = {"PATH": os.environ["PATH"], "HOME": str(d / "home"), "ABS_DATA": str(d / "data"), "CURL_CA_BUNDLE": str(work / "c.pem"), "LANG": "C.UTF-8",
+    env = {"PATH": os.environ["PATH"], "HOME": str(d / "home"), "ABS_DATA": str(d / "data"), "CURL_CA_BUNDLE": str(work / "c.pem"), "LANG": "C.UTF-8", "ABS_PATIENCE": str(SLOW),
            "SDL_AUDIODRIVER": "dummy", "SDL_VIDEO_DRIVER": "offscreen", "SDL_RENDER_DRIVER": "software", "XDG_RUNTIME_DIR": str(d)}
-    r = subprocess.run([d / "app/AppRun", "--script", "s.txt"], cwd=d, env=env, capture_output=True, text=True, timeout=60)
+    r = subprocess.run([d / "app/AppRun", "--script", "s.txt"], cwd=d, env=env, capture_output=True, text=True, timeout=60 * SLOW)
     left = sorted(f.name for f in (d / "data/parts").iterdir() if f.name != "off.json") if (d / "data/parts").exists() else []
     return r.returncode == 0, left, (r.stdout + r.stderr)[-600:]
 
@@ -117,8 +118,8 @@ def good():
     return ok, f"fourth start: {left} {log}"
 
 
-def simple(case, script):
-    ok, left, log = play(case, OPEN + script)
+def simple(case, script, first=OPEN):
+    ok, left, log = play(case, first + script)
     return ok and left == [], f"{left} {log}"
 
 
@@ -131,6 +132,7 @@ TESTS = {
     "program that does not run": lambda: refused("broken", "The new FFmpeg does not work"),
     "program without MP3": lambda: refused("nomp3", "The new FFmpeg cannot write libmp3lame"),
     "cancelled": lambda: simple("slow", "click Update\nsleep 1500\nclick Cancel\nsleep 300\nwait\nexpect is ready to load\nabsent The change is ready\n"),
+    "notice at the start": lambda: simple("told", "look\nsleep 200\nwait\nexpect FFmpeg 9.9, built 2026-12-27 is ready to load\nclick Show\nsleep 200\nexpect Update\n", ""),
     "built a day later: no update": lambda: simple("new", "absent is ready to load\nexpect Look\n"),
     "source not reachable": lambda: simple("gone", "absent is ready to load\nclick Look\nsleep 200\nwait\nexpect Looking for FFmpeg did not finish\n"),
 }

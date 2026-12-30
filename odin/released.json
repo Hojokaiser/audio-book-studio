@@ -1,27 +1,27 @@
 {
  "chapter-setup": {
-  "content": "effd95a6a514bcd6e70adb24191f44bc82b83efeae330de6d8164d8777e1857e",
-  "version": "1.5"
+  "content": "c626aceff89a50fe94fb59b90b6d993e07552e3ec14dbd1dad1fc4656e45a549",
+  "version": "1.6"
  },
  "components": {
-  "content": "52ca434455b2079464fdadcd65a3871589c1c1f1530fb0292b88144bda3eccc1",
-  "version": "1.9"
+  "content": "65bcc0247e4cf447493969d161190536f510c357567eab1c6931e8573a1dc2c3",
+  "version": "1.12"
  },
  "encoder-page": {
-  "content": "7890aa9dc2d4a6d68f173b274cd6002e93ce9b842f5d7142c0b1374798f989c0",
-  "version": "1.2"
- },
- "encoder-window": {
-  "content": "2160f8b42c1dd2fbb57e67f08726eaa10f15ca36e3b58fc4c9cecb7727d41ec6",
-  "version": "1.5"
- },
- "encoders": {
-  "content": "51e2d039134c4deac710464fdd97934b65f04504702b30b1dc62fbc1c5d5ecb1",
+  "content": "73b50e6cbec8d0f8447ea027f438c39bb5cfaf4d48ad98a55e8be3cf95f774a7",
   "version": "1.3"
  },
+ "encoder-window": {
+  "content": "17841256f01904785acbdcf49b08ad57a82bd8d6befd5a81b6a8f3cd6bf1e0ea",
+  "version": "1.6"
+ },
+ "encoders": {
+  "content": "ea0db48f9310ae295200699985627aa0dea03beb9f216e48b818cc7c0cdc6ab4",
+  "version": "1.4"
+ },
  "export-window": {
-  "content": "b265373d4f0df9d4d4ba266c4374cc596ea48dbdca57a514782446e3cfd2c293",
-  "version": "1.5"
+  "content": "99c1149a809d0eac1f41737b92457aa45fd6e86f69da487d7e725a25acf5066a",
+  "version": "1.6"
  },
  "ffmpeg (linux)": {
   "content": "d5773c3456cc5e80d283952c9ea4948e00f051458c452f4d5a025c09d6ba04fa",
@@ -32,91 +32,91 @@
   "version": "9.1.20261227"
  },
  "file-list": {
-  "content": "64d90e6bfdb02de683d38a8960f897bf54a2eb7039aea4b3ea3586f3ffaa6aba",
-  "version": "1.3"
- },
- "files": {
-  "content": "500fd2b16f27c42c8db77cb5a340e71647bad61f973884e0a6a4fcbb00390aca",
-  "version": "1.6"
- },
- "find-books": {
-  "content": "c5248c0fdd724d2f4131d6ef4414456f557986ae86129f865331fb7a8d9a7ec1",
-  "version": "1.1"
- },
- "flow": {
-  "content": "6150249b4718f8323012c9d97fa05ac13f778de0490cd7b9770e432ba948888d",
-  "version": "1.6"
- },
- "flow-tips": {
-  "content": "7d8006fc37f92f770449aed4e440f72427ed5d8394e422dbb986a2701c94b545",
-  "version": "1.0"
- },
- "look": {
-  "content": "2caa7ace39f258c5ffb1d5c43c92df07704db8597960c88c621073e2252e523d",
-  "version": "1.6"
- },
- "lookup": {
-  "content": "24579cdacf43a7067b075ac2aacaa05bafef6c00073a6f16a93a2d511ca0cdd4",
-  "version": "1.3"
- },
- "lookup-window": {
-  "content": "b459426a69745e06879ec0fe113764a4b29cc75654c527aee7c77f7615c93bfe",
-  "version": "1.5"
- },
- "maker": {
-  "content": "f627759eadc5428b71d75bf0e2a2056f4943888dd8953fef45e955570dd1186d",
-  "version": "1.0"
- },
- "messages": {
-  "content": "b5a656963c2c3913deba51c8f7a8283fd69a3403e663518e29f8fe30e91c110e",
-  "version": "1.5"
- },
- "output": {
-  "content": "60297754c18cfdfd19fb3892f6be603e89cc1ea86cc3a001abe26fd0418cd0a5",
-  "version": "1.7"
- },
- "panel": {
-  "content": "d71b5e1b5bb929f725b339724d527f2ea1c780659f2223b0da2bfc34f3c51ace",
-  "version": "1.5"
- },
- "player": {
-  "content": "8f96112aabef609fcd915f8d96e06efc3de575fc6e261fc10f221ff779ad35e6",
-  "version": "1.2"
- },
- "programs": {
-  "content": "c0fe49979a25d413858f47ef30e5ce7012a7f815d1bd0d92bfc060f2d7fdf33d",
-  "version": "1.3"
- },
- "project": {
-  "content": "c66a053f08e4d2db84909b7c851df95b59b72083ec386eec31303adf0c826d77",
-  "version": "1.2"
- },
- "sound-export": {
-  "content": "ef8486fdcc92e97a78f54b4cae3ce2e1736eeead27d3ad338c19b166d28033df",
-  "version": "1.2"
- },
- "sound-plan": {
-  "content": "ce298b6d61d2e05c2bc445272117f4fcea4b2c703f985d7f2192d893c24a529d",
-  "version": "1.2"
- },
- "sound-reading": {
-  "content": "b4ae065d90748e532fc98a4db373d74ba17c5b69953d4b2eff17e2b65eafa66f",
-  "version": "1.2"
- },
- "tag-files": {
-  "content": "32a3b3d911c995983cb8fda13585b57def047d768d02b0cebed05398aed64bf9",
-  "version": "1.2"
- },
- "tags-page": {
-  "content": "8793c9f0ebe7ef158f0a0a2409a80626dc61e258bb26f62374ff6d683b0131e1",
-  "version": "1.5"
- },
- "website": {
-  "content": "382364fe30098aae25750aca4550c84245f2e09264b4816677216bffcbc539aa",
+  "content": "3808e393c7469045cac4517c03d90defe5fb929eadba2dab2ae1f38aa285ba29",
   "version": "1.4"
  },
+ "files": {
+  "content": "c6976a6acef48fb4dc3254df2c1771b6cefbc5bc2a424d133d1199725966411e",
+  "version": "1.7"
+ },
+ "find-books": {
+  "content": "29c93d22438c21d4fe0d1161378326bbcb1d6c6f73934a309d53df1be770faa2",
+  "version": "1.2"
+ },
+ "flow": {
+  "content": "5dc068513577ac861c78429de25af5efa0680121885e85555b84b55dd946c43d",
+  "version": "1.7"
+ },
+ "flow-tips": {
+  "content": "e2fa07bfdc0514e9d52e74141d36d4ca6ba16ecf4210c7dcc57085e21db6a8bf",
+  "version": "1.1"
+ },
+ "look": {
+  "content": "0e89592d592baab9c2b86479871d3c5bcadb71a5bb9b0ec4218d5cbad54dd7fb",
+  "version": "1.7"
+ },
+ "lookup": {
+  "content": "e82c515712419dce7d77117192f61305a5d8fb33c82885f3d4c64f6d8deb48ed",
+  "version": "1.4"
+ },
+ "lookup-window": {
+  "content": "1d7e72861f9818b21d7344cab0a8cdf35a582d622ebfd3fb8baa27e3aed66267",
+  "version": "1.6"
+ },
+ "maker": {
+  "content": "e6a142a9dd7c2fca24cea9fbe7e28c5ccd6aef7d6dd6ccd9abab73f8589a913d",
+  "version": "1.1"
+ },
+ "messages": {
+  "content": "1266dad15ea8d5c0a8673f0793749d87c8f7e7d83993e73bd7316abf4b399dc8",
+  "version": "1.6"
+ },
+ "output": {
+  "content": "2e06758c31a0e4283e6c789adab31511dd20f57855f33cfaf5a76e3e1b4cfb36",
+  "version": "1.8"
+ },
+ "panel": {
+  "content": "a6371584cb3a66dbf3f24b8b7ab7c5c9e0526bec9df3ad491cda36fe9424a23c",
+  "version": "1.6"
+ },
+ "player": {
+  "content": "a8abdf33a09c5679afa19d02344e74707f1970d86e1b59c116f9b547f49222e6",
+  "version": "1.3"
+ },
+ "programs": {
+  "content": "bcb06fd206d7aaefbf1f969752a465c7d42d10734bcdb37de2ce6bd76bc03caa",
+  "version": "1.4"
+ },
+ "project": {
+  "content": "ec70d63c8319a45f30a53041a74c6451b2adeab02b24f439619de18d11bade30",
+  "version": "1.3"
+ },
+ "sound-export": {
+  "content": "5343abc13a7330d92dadba8b4ee1488440fb3538e368a316a4179bdb1d258c13",
+  "version": "1.3"
+ },
+ "sound-plan": {
+  "content": "e4c1a374eb105deba144bb94b52c5d0d5d7fe6d22083cfa48076bce71f9f7e74",
+  "version": "1.3"
+ },
+ "sound-reading": {
+  "content": "ef38604e0f1000f3d0155bea677b3c7195db4572600b59fd1b9e5bb8f49212e7",
+  "version": "1.3"
+ },
+ "tag-files": {
+  "content": "a773dd6be43fe17ad12e56e9a178163dc1cabdef873d6a5b2affcc08f756fced",
+  "version": "1.3"
+ },
+ "tags-page": {
+  "content": "f45dfd95e33e31941a4b4c0a967a271c025f6e7071f45c4958b02a8e86fbd4a5",
+  "version": "1.6"
+ },
+ "website": {
+  "content": "fc8c1e8af591df7c4f293a5d9b6fe5a16168a095ec75b0fef793291d8d95bae0",
+  "version": "1.5"
+ },
  "window": {
-  "content": "25a59f8c88dc0d439456ffbae072d8c2e93f7e29aa58a55b42fe7f8d29740549",
-  "version": "1.10"
+  "content": "3a6b4bfc8813e5516c42b0d3105ac3efadfb0ca5d7b08f6437dc43dd6e2bedbc",
+  "version": "1.12"
  }
 }

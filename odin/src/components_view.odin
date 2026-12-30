@@ -63,11 +63,11 @@ parts_view :: proc() {
 	if !tool_asked && !ready && updates.can_load_components() do look_for_ffmpeg(true)
 }
 
-// It asks at the source of FFmpeg, and only while this window is open.
+// It asks at the source of FFmpeg. tell: at the start, with a short message if there is a newer one.
 @(private = "file")
-look_for_ffmpeg :: proc(quiet: bool) {
+look_for_ffmpeg :: proc(quiet: bool, tell := false) {
 	tool_asked = true
-	start_job({title = "Looking for FFmpeg", quiet = quiet, work = proc(j: ^Job) {
+	start_job({title = "Looking for FFmpeg", quiet = quiet, flag = tell, work = proc(j: ^Job) {
 		c: updates.Component
 		c, j.err = updates.look_ffmpeg(progress(j))
 		d, _ := json.marshal(c)
@@ -80,6 +80,7 @@ look_for_ffmpeg :: proc(quiet: bool) {
 		tool_new = {}
 		_ = json.unmarshal_string(j.text_out, &tool_new)
 		tool_note = "Up to date"
+		if j.flag && tool_new.version != "" do toast(fmt.tprintf("FFmpeg %s is ready to load", version_text(tool_new.version)), "Show", parts_view)
 	}})
 }
 
@@ -133,6 +134,7 @@ size_text :: proc(n: int) -> string {
 
 // quiet: at the start, without a window, and silent if there is no connection
 look_for_updates :: proc(quiet := false) {
+	if quiet && updates.can_load_components() do look_for_ffmpeg(true, true)
 	if updates.way() != .Here do return
 	start_job({title = "Looking for updates", quiet = quiet, flag = quiet, work = proc(j: ^Job) {
 		list: []updates.Offer
@@ -168,15 +170,16 @@ get_updates :: proc() {
 
 @(private = "file")
 from_file :: proc(paths: []string) {
-	list := make([]string, len(paths))
-	for p, i in paths do list[i] = strings.clone(p)
-	start_job({title = "Adding parts", paths = list, work = proc(j: ^Job) {_, j.err = updates.install(j.paths, progress(j))}, done = installed})
+	start_job({title = "Adding parts", paths = paths, work = proc(j: ^Job) {_, j.err = updates.install(j.paths, progress(j))}, done = installed})
 }
 
 @(private = "file")
 draw_parts :: proc() {
 	r, closed := window("Components and updates", 620, 660)
 	@(static) scroll: kit.Scroll
+	@(static) was_ready: bool
+	if ready && !was_ready do scroll.y = 0 // the button to start again is at the top
+	was_ready = ready
 	v := kit.Rect{r.x, r.y, r.w + 12, r.h}
 	c := kit.Col{x = r.x, y = kit.scroll_begin(&scroll, v), w = r.w}
 	if ready && draw_ready(&c) {

@@ -7,6 +7,7 @@ import "core/encoders"
 import "core/lookup"
 import "core/model"
 import "core:fmt"
+import "core:mem/virtual"
 import "core:strings"
 import "kit"
 
@@ -39,6 +40,7 @@ Entry :: struct {
 	divide:              bool, // the files are divided where the edition has its chapters
 	order:               [dynamic]int, // found chapter for each of mine, then those left over
 	count:               int, // of the project, when the order was made
+	arena:               virtual.Arena, // for all that was found
 }
 
 @(private = "file")
@@ -69,7 +71,7 @@ settings_of_search :: proc() -> (source: int) {
 @(private = "file")
 enter :: proc(id: string) -> ^Entry {
 	e := new(Entry)
-	e.book, e.source = strings.clone(id), settings_of_search()
+	e.book, e.source = model.kept(id), settings_of_search()
 	e.title, e.author = lookup.guess(model.files_of(&app.p, id))
 	append(&find.list, e)
 	return e
@@ -91,7 +93,7 @@ search_books :: proc() {
 	if len(app.p.files) == 0 do return
 	stop_finding()
 	clear(&app.news)
-	for b in app.p.books do append(&app.news, strings.clone(b.id))
+	for b in app.p.books do append(&app.news, model.kept(b.id))
 	if len(app.p.books) == 0 do append(&app.news, "")
 	app.steps = true
 	start_finding()
@@ -125,10 +127,18 @@ search_book :: proc(id: string, title := "", author := "") {
 stop_finding :: proc() {
 	for e in find.list {
 		e.number = -1 // answers still under way find nobody
-		stop_pictures(e.pics)
+		stop_pictures(&e.pics)
+		later(e, proc(d: rawptr) -> bool {
+			e := (^Entry)(d)
+			virtual.arena_destroy(&e.arena)
+			delete(e.order)
+			free(e, heap())
+			return true
+		})
 	}
-	n := find.count
-	find = {count = n}
+	n, list := find.count, find.list
+	clear(&list)
+	find = {count = n, list = list}
 }
 
 @(private = "file")
@@ -152,11 +162,11 @@ search :: proc(e: ^Entry) {
 	if strings.trim_space(e.title) == "" do return
 	find.count += 1
 	e.number, e.state, e.failed, e.list, e.skip = find.count, .Searching, "", false, false
-	paths := make([]string, 2)
+	paths: [2]string
 	paths[0], paths[1] = lookup.STORES[find.store][0], lookup.SOURCES[e.source][0]
 	encoders.keep_setting("store", paths[0])
 	encoders.keep_setting("source", paths[1])
-	start_job({title = "Searching", quiet = true, number = e.number, path = strings.clone(e.title), book = strings.clone(e.author), paths = paths,
+	start_job({title = "Searching", quiet = true, number = e.number, path = e.title, book = e.author, paths = paths[:],
 		n = model.length_of(&app.p, e.book), work = proc(j: ^Job) {
 			a := new(Answer)
 			bad: [dynamic]string
@@ -168,10 +178,12 @@ search :: proc(e: ^Entry) {
 			e := numbered(j.number)
 			if e == nil do return
 			a := (^Answer)(j.data)
-			e.results = {}
+			free_all(virtual.arena_allocator(&e.arena))
+			context.allocator = virtual.arena_allocator(&e.arena)
+			e.results, e.r, e.d, e.cover = {}, {}, {}, ""
 			keep(a.results, &e.results)
 			e.failed = strings.join(j.bad, "\n")
-			stop_pictures(e.pics)
+			stop_pictures(&e.pics)
 			e.pics = load_pictures(e.results[:])
 			if a.at >= 0 do found(e, a)
 			else do e.state = .Missing
@@ -196,19 +208,23 @@ get :: proc(a: ^Answer, r: lookup.Result) {
 take :: proc(e: ^Entry, r: lookup.Result) {
 	find.count += 1
 	e.number, e.state, e.list = find.count, .Searching, false
-	a := new(Answer)
-	keep(r, &a.r)
-	start_job({title = "Getting the chapters", quiet = true, number = e.number, data = a, work = proc(j: ^Job) {
+	j := new_job({title = "Getting the chapters", quiet = true, number = e.number, work = proc(j: ^Job) {
 		a := (^Answer)(j.data)
 		get(a, a.r)
 	}, done = proc(j: ^Job) {
 		if e := numbered(j.number); e != nil do found(e, (^Answer)(j.data))
 	}})
+	context.allocator = job_memory(j)
+	a := new(Answer)
+	keep(r, &a.r)
+	j.data = a
+	run_job(j)
 }
 
 @(private = "file")
 found :: proc(e: ^Entry, a: ^Answer) {
 	p := &app.p
+	context.allocator = virtual.arena_allocator(&e.arena)
 	e.r, e.d = {}, {}
 	keep(a.r, &e.r)
 	keep(a.d, &e.d)
@@ -273,6 +289,7 @@ lengths_of :: proc(e: ^Entry) -> (mine, theirs: []int) {
 // Whose chapters go with whose, and whether the files should rather be divided like the edition.
 @(private = "file")
 pair :: proc(e: ^Entry) {
+	context.allocator = heap()
 	mine, theirs := lengths_of(e)
 	marks, timed := marks_of(e)
 	delete(e.order)
@@ -370,7 +387,7 @@ find_view :: proc(r: kit.Rect) {
 	kit.box(r, kit.BG)
 	#reverse for e, i in find.list do if len(model.files_of(p, e.book)) == 0 || e.book == "" && len(p.books) > 0 { // removed in the meantime
 		e.number = -1
-		stop_pictures(e.pics)
+		stop_pictures(&e.pics)
 		ordered_remove(&find.list, i)
 	}
 	if len(find.list) == 0 {

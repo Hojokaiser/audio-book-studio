@@ -73,6 +73,8 @@ make_code :: proc(rows: []string) -> (p: Picture) {
 	return
 }
 
+drop_picture :: proc(p: Picture) {if p.texture != nil do sdl.DestroyTexture(p.texture)}
+
 // The picture in this file, loaded once.
 picture_of :: proc(path: string) -> Picture {
 	if p, ok := kept[path]; ok do return p

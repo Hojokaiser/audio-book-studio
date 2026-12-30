@@ -50,7 +50,7 @@ def run(to, *args):
     else: cmd = ["flatpak", "run", "--user", "--no-documents-portal", f"--filesystem={work}", f"--env=XDG_DATA_HOME={d}/data", "--env=SDL_AUDIODRIVER=dummy",
                  "--env=SDL_VIDEO_DRIVER=offscreen", "--env=SDL_RENDER_DRIVER=software", f"--cwd={d}", f"--command={to / EXE}", "org.freedesktop.Platform//26.08", *args]
     p = subprocess.Popen(cmd, cwd=d, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    try: out = p.communicate(timeout=50)[0]; return p.returncode, out
+    try: out = p.communicate(timeout=50 * int(os.environ.get("ABS_PATIENCE", 1)))[0]; return p.returncode, out
     except subprocess.TimeoutExpired: p.kill(); return None, p.communicate()[0]
 
 

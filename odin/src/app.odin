@@ -45,6 +45,8 @@ App :: struct {
 	arena:                   virtual.Arena,
 	flow_scroll, side_scroll, tags_scroll: kit.Scroll,
 	idle_at:                 u64,
+	home:                    ^virtual.Arena, // memory of the project
+	later:                   [dynamic]Later,
 }
 @(private = "file")
 the_app: App
@@ -68,6 +70,42 @@ Derived :: struct {
 	tools:        map[string]string,
 	more_aac:     bool, // the user wants the other kinds of AAC, at their own risk
 	count:        int, // goes up with every change
+}
+
+// Something the frame being drawn may still show. drop runs in the frames after it until it returns true.
+Later :: struct {
+	data: rawptr,
+	drop: proc(data: rawptr) -> bool,
+}
+later :: proc(data: rawptr, drop: proc(data: rawptr) -> bool) {
+	context.allocator = heap() // or the list would live in the memory it is to release
+	if data != nil do append(&app.later, Later{data, drop})
+}
+run_later :: proc() {
+	#reverse for x, i in app.later do if x.drop(x.data) do unordered_remove(&app.later, i)
+}
+
+new_memory :: proc() -> ^virtual.Arena {return new(virtual.Arena, heap())}
+drop_memory :: proc(a: rawptr) -> bool {
+	virtual.arena_destroy((^virtual.Arena)(a))
+	free(a, heap())
+	return true
+}
+
+// A project from text, with memory of its own.
+read_project :: proc(text: string) -> (p: model.Project, home: ^virtual.Arena, ok: bool) {
+	home = new_memory()
+	context.allocator = virtual.arena_allocator(home)
+	p, ok = model.from_json(text)
+	if ok do model.keep(&p)
+	else do drop_memory(home)
+	return
+}
+
+// This is the project now. The one before goes.
+use_project :: proc(p: model.Project, home: ^virtual.Arena) {
+	later(app.home, drop_memory)
+	app.p, app.home = p, home
 }
 
 changed :: proc(dirty := true, typing := false) {
@@ -130,7 +168,7 @@ changed :: proc(dirty := true, typing := false) {
 
 // Call before a change.
 push :: proc() {
-	#reverse for t, i in app.toasts do if t.label == "Undo" do ordered_remove(&app.toasts, i) // it would undo this change instead
+	#reverse for t, i in app.toasts do if t.label == "Undo" do drop_toast(i) // it would undo this change instead
 	append(&app.undo, model.to_json(&app.p))
 	if len(app.undo) > 60 {
 		delete(app.undo[0])
@@ -147,11 +185,11 @@ swap :: proc(a, b: ^[dynamic]string) {
 	if len(a) == 0 do return
 	append(b, model.to_json(&app.p))
 	s := pop(a)
-	app.p, _ = model.from_json(s)
+	if p, home, ok := read_project(s); ok do use_project(p, home)
 	delete(s)
 	kit.ui.focus = 0
 	stop_rename()
-	#reverse for t, i in app.toasts do if t.act != nil do ordered_remove(&app.toasts, i) // their buttons belong to the state before
+	#reverse for t, i in app.toasts do if t.act != nil do drop_toast(i) // their buttons belong to the state before
 	changed()
 }
 do_undo :: proc() {swap(&app.undo, &app.redo)}
@@ -161,7 +199,7 @@ do_redo :: proc() {swap(&app.redo, &app.undo)}
 typed :: proc(box: string) {
 	if app.typing == box do return
 	push()
-	app.typing = strings.clone(box)
+	app.typing = model.kept(box)
 }
 
 select :: proc(id: string) {

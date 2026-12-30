@@ -48,15 +48,13 @@ quiet :: proc(path: string, duration: int, pause: f64, tmp: string, p: run.Progr
 		}
 		if v, ok := after(line, "out_time_us="); ok {
 			if c := run.report(p, v / 1000 / f64(duration), "Listening for pauses"); c != "" {
-				_ = os.process_kill(pr)
-				_, _ = os.process_wait(pr)
+				_ = run.wait(pr, true)
 				return out, c
 			}
 		}
 		if re != nil do break
 	}
-	state, _ := os.process_wait(pr)
-	if state.exit_code != 0 do return out, "FFmpeg could not read this file."
+	if run.wait(pr) != 0 do return out, "FFmpeg could not read this file."
 	if start >= 0 do append(&out, Pause{start, duration})
 	return
 }
@@ -99,6 +97,7 @@ places :: proc(files: []model.File, count: int, p: run.Progress) -> (out: [dynam
 	for f in files do s.total += f.duration
 	threads: [4]^thread.Thread
 	for &t in threads do t = thread.create_and_start_with_data(&s, proc(data: rawptr) {
+		defer run.leave()
 		s := (^Shared)(data)
 		for {
 			i := intrinsics.atomic_add(&s.next, 1)

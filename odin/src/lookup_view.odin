@@ -7,6 +7,9 @@ import "core/model"
 import "core/run"
 import "core:encoding/json"
 import "core:fmt"
+import "core:mem/virtual"
+import "core:slice"
+import "core:strings"
 import "core:sync"
 import "core:thread"
 import "kit"
@@ -19,6 +22,7 @@ Pictures :: struct {
 	made:  []kit.Picture,
 	next:  int,
 	stop:  bool,
+	users: int, // threads still loading
 }
 
 hours :: proc(ms: int) -> string {
@@ -32,20 +36,52 @@ keep :: proc(from: $T, to: ^T) {
 	if err == nil do _ = json.unmarshal(d, to)
 }
 
-stop_pictures :: proc(p: ^Pictures) {if p != nil do sync.atomic_store(&p.stop, true)} // its memory stays, a thread may still use it
+// It goes when the last thread has let go of it.
+stop_pictures :: proc(at: ^^Pictures) {
+	p := at^
+	if p == nil do return
+	at^ = nil
+	sync.atomic_store(&p.stop, true)
+	later(p, proc(d: rawptr) -> bool {
+		p := (^Pictures)(d)
+		if sync.atomic_load(&p.users) > 0 do return false
+		for x in p.made do kit.drop_picture(x)
+		for x in p.data do delete(x)
+		for x in p.urls do delete(x)
+		delete(p.urls)
+		delete(p.data)
+		delete(p.ready)
+		delete(p.made)
+		free(p)
+		return true
+	})
+}
 
 load_pictures :: proc(results: []lookup.Result) -> ^Pictures {
+	context.allocator = heap()
 	n := len(results)
 	p := new(Pictures)
 	p.urls, p.data, p.ready, p.made = make([]string, n), make([][]u8, n), make([]bool, n), make([]kit.Picture, n)
-	for r, i in results do p.urls[i] = r.thumb
-	for _ in 0 ..< min(4, n) do thread.create_and_start_with_data(p, proc(d: rawptr) {
+	for r, i in results do p.urls[i] = strings.clone(r.thumb)
+	p.users = min(4, n)
+	for _ in 0 ..< p.users do thread.create_and_start_with_data(p, proc(d: rawptr) {
+		defer run.leave()
 		p := (^Pictures)(d)
+		defer {
+			sync.atomic_sub(&p.users, 1)
+			kit.wake()
+		}
+		a: virtual.Arena
+		defer virtual.arena_destroy(&a)
 		for !sync.atomic_load(&p.stop) {
 			i := sync.atomic_add(&p.next, 1)
 			if i >= len(p.urls) do return
-			p.data[i] = lookup.picture(p.urls[i])
+			{
+				context.allocator = virtual.arena_allocator(&a)
+				p.data[i] = slice.clone(lookup.picture(p.urls[i]), heap())
+			}
 			sync.atomic_store(&p.ready[i], true)
+			free_all(virtual.arena_allocator(&a))
 			free_all(context.temp_allocator)
 			kit.wake()
 		}
@@ -57,6 +93,7 @@ thumb :: proc(p: ^Pictures, i: int) -> kit.Picture {
 	if p == nil || i >= len(p.made) do return {}
 	if sync.atomic_load(&p.ready[i]) && p.data[i] != nil {
 		p.made[i] = kit.make_picture(p.data[i])
+		delete(p.data[i], heap())
 		p.data[i] = nil
 	}
 	return p.made[i]

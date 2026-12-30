@@ -1,8 +1,20 @@
-# Audio Book Studio
+<p align="center"><img src="docs/page/icon.svg" width="112" height="112" alt=""></p>
 
-Joins audio files into one audiobook with chapters, tags and a cover.
+<h1 align="center">Audio Book Studio</h1>
 
-**[Website and downloads](https://hojokaiser.github.io/audio-book-studio/)**
+<p align="center">Joins audio files into one audiobook with chapters, tags and a cover.<br>
+The sound is copied untouched wherever that is possible.</p>
+
+<p align="center"><b><a href="https://hojokaiser.github.io/audio-book-studio/#download">Download for Windows and Linux</a></b> &nbsp;·&nbsp; <a href="https://hojokaiser.github.io/audio-book-studio/">Website</a> &nbsp;·&nbsp;
+<a href="https://github.com/Hojokaiser/audio-book-studio/issues">Report a problem</a></p>
+
+![Flow: files on the left, connected to chapters on the right. One chapter is made of three pieces that lock together.](docs/page/flow.webp)
+
+| It only converts what it has to |
+|---|
+| ![The file list: every file shows what it is now and what it becomes](docs/page/files.webp) |
+
+## How it works
 
 Start it from the package you downloaded. There are two editions with the same project files: the newer one in `odin/`
 (Odin, own immediate-mode interface) and the first one (Python and GTK), which starts with `./audio-book-studio`.
@@ -81,11 +93,16 @@ Settings stay in its `Data` folder, and an update keeps them.
 
 ## Updates
 
-The program is made of parts. The **i** button at the top right opens **Components and updates**. **FFmpeg** has its own Update button there: the AppImage and the portable version load it straight from
-its source (the BtbN builds that ffmpeg.org links to), check it, try it, and keep it in the app's own data folder. You can always go back.
-The same window it shows every part with its version, and
-loads only the parts that changed. **Go back** returns to the version that came with the program. Flatpak and Microsoft Store versions
-are updated by Flatpak and the Store.
+The program is made of 28 parts, and each can be updated alone. When it starts, it looks for newer parts and a newer FFmpeg, and shows a short message
+if there is something. You decide when to load it. A fixed part is usually 130 to 300 KB. The **i** button at the top right opens **Components and updates**:
+
+- **Parts of the program** come from this project on GitHub. Only parts signed by the maker are taken, and they are tried before they are used.
+- **FFmpeg** comes straight from its source, the BtbN builds that ffmpeg.org links to. It is checked and tried as well.
+- **Go back** returns to the version that came with the program.
+- **Look at every start** can be switched off. Looking only loads lists of versions, and sends nothing about you or your books.
+
+Everything is kept in the app's own data folder. The Flatpak and Microsoft Store versions have no update buttons, because those systems update programs themselves. The
+Flatpak file from the website is not in a repository yet, so for a newer one please look there.
 
 ## Licence
 

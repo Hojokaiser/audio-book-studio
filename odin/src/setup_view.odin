@@ -71,7 +71,7 @@ set_amount :: proc(n: int, id: string) {
 		changed()
 		return
 	}
-	start_job({title = "Finding chapters", p = copy_project(), book = id, n = n, work = proc(j: ^Job) {
+	j := new_job({title = "Finding chapters", book = id, n = n, work = proc(j: ^Job) {
 		j.places, j.err = audio.places(model.files_of(&j.p, j.book, context.allocator), j.n, progress(j))
 	}, done = proc(j: ^Job) {
 		marks := make([]model.Mark, len(j.places), context.temp_allocator)
@@ -81,4 +81,7 @@ set_amount :: proc(n: int, id: string) {
 		changed()
 		toast(k == j.n ? fmt.tprintf("%d chapters set. Play the starts to check them.", k) : fmt.tprintf("Only %d likely places found for %d chapters", k, j.n), "Undo", do_undo)
 	}})
+	context.allocator = job_memory(j)
+	j.p = copy_project()
+	run_job(j)
 }

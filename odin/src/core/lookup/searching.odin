@@ -42,6 +42,7 @@ search_all :: proc(title, author, store: string, length: int) -> (out: [dynamic]
 	a := Job{title = strings.trim_space(title), author = strings.trim_space(author), store = store}
 	b := a
 	t := thread.create_and_start_with_data(&b, proc(p: rawptr) {
+		defer run.leave()
 		j := (^Job)(p)
 		j.out, j.err = librivox(j.title, j.author)
 	}, run.here())
@@ -80,6 +81,7 @@ details :: proc(r: Result) -> (d: Details) {
 	if i := strings.index_any(j.title, "(:"); i >= 0 && strings.trim_space(j.title[:i]) != "" do j.title = strings.trim_space(j.title[:i])
 	if i := strings.index_byte(j.author, ','); i >= 0 do j.author = j.author[:i]
 	t := thread.create_and_start_with_data(&j, proc(p: rawptr) {
+		defer run.leave()
 		j := (^Job)(p)
 		j.out, _ = printed(j.title, j.author, j.work) // the edition's own chapters are enough without them
 	}, run.here())

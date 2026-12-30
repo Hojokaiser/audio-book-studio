@@ -114,15 +114,20 @@ script_step :: proc() {
 	if at >= len(steps) {
 		if shot == "" {
 			fmt.println(bad == 0 ? "SCRIPT OK" : "SCRIPT FAILED")
-			player_stop()
-			parts.started()
-			os.exit(bad == 0 ? 0 : 1)
+			if bad == 0 do app.quit = true // closes like for a user
+			else {
+				player_stop()
+				parts.started()
+				os.exit(1)
+			}
 		}
 		return
 	}
 	s := steps[at]
 	if since == 0 do since = sdl.GetTicks()
-	late := sdl.GetTicks() - since > 40000
+	more, _ := strconv.parse_int(os.get_env("ABS_PATIENCE", context.temp_allocator)) // 3: a busy computer gets three times as long
+	waited := (sdl.GetTicks() - since) / u64(max(more, 1))
+	late := waited > 40000
 	next := true
 	switch s.do_ {
 	case "move":
@@ -132,7 +137,7 @@ script_step :: proc() {
 			y, _ := strconv.parse_f64(xy[1])
 			u.mouse = {f32(x), f32(y)}
 		} else if r, found := look_for(s.text); found do u.mouse = kit.Vec{r.x + min(r.w / 2, 60), r.y + r.h / 2} + s.move
-		else if sdl.GetTicks() - since > 3000 do fail(s, "not on the screen")
+		else if waited > 3000 do fail(s, "not on the screen")
 		else do next = false
 		if next do settle = 1
 	case "nudge": u.mouse += {4, 8}
@@ -169,13 +174,15 @@ script_step :: proc() {
 		if busy && late do fail(s, "took too long")
 	case "sleep":
 		v, _ := strconv.parse_int(s.text)
-		next = sdl.GetTicks() - since > u64(v)
+		next = waited > u64(v)
 	case "expect": if _, found := look_for(s.text); !found {
-		if sdl.GetTicks() - since < 2500 do next = false
+		if waited < 2500 do next = false
 		else do fail(s, "not on the screen")
 	}
 	case "absent": if _, found := look_for(s.text); found do fail(s, "is on the screen")
 	case "answer": answer_next(s.text)
+	case "close": quit()
+	case "look": look_for_updates(true) // as at the start
 	case "load": load(strings.split(s.text, "|"))
 	case "shot": shot = s.text
 	case "size":

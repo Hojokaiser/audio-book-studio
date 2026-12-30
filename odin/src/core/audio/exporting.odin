@@ -9,6 +9,7 @@ import "core:encoding/json"
 import "core:fmt"
 import "core:os"
 import "core:strings"
+import "core:time"
 
 // Bytes needed on the disk while the book is written.
 needed :: proc(p: ^model.Project, pl: Plan) -> f64 {
@@ -29,6 +30,16 @@ enough :: proc(folder: string, bytes: f64) -> Err {
 	return ""
 }
 
+// Our own working folders from more than a day ago: the program or the computer was switched off in the middle.
+@(private = "file")
+clear_old :: proc(folder: string) {
+	list, _ := os.read_directory_by_path(folder, -1, context.allocator)
+	for f in list do if f.type == .Directory && len(f.name) == 21 && strings.has_prefix(f.name, ".audiobook-") {
+		if strings.trim(f.name[11:], "0123456789abcdef") != "" || time.since(f.modification_time) < 24 * time.Hour do continue
+		_ = os.remove_all(f.fullpath)
+	}
+}
+
 export :: proc(p: ^model.Project, dest: string, pr: run.Progress) -> (count: int, err: Err) {
 	if bad := check(p, dest, context.allocator); len(bad) > 0 do return 0, strings.join(bad, "\n")
 	pl := plan(p, context.allocator)
@@ -43,6 +54,7 @@ export :: proc(p: ^model.Project, dest: string, pr: run.Progress) -> (count: int
 	if !strings.has_suffix(strings.to_lower(dest, context.temp_allocator), ext) do return 0, fmt.aprintf("The file name has to end in %s", ext)
 
 	if err = enough(folder, needed(p, pl)); err != "" do return
+	clear_old(folder)
 	tmp := inside(folder, strings.concatenate({".audiobook-", model.new_id()}))
 	if os.make_directory(tmp) != nil do return 0, "This folder cannot be written to. Choose another one."
 	defer os.remove_all(tmp)

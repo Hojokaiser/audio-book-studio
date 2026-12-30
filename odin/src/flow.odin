@@ -770,7 +770,7 @@ folded :: proc(id: string, flow: bool) -> bool {return app.shut[fold_key(id, flo
 fold_book :: proc(id: string) {
 	flow := app.page == .Flow
 	k := fold_key(id, flow)
-	app.shut[k in app.shut ? k : strings.clone(k)] = !folded(id, flow)
+	app.shut[model.kept(k)] = !folded(id, flow)
 	lay_changed()
 }
 

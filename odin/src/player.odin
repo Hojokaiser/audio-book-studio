@@ -55,18 +55,22 @@ play_from :: proc(ms: int) {
 	p := player
 	halt()
 	p.from, p.sent, p.stop, p.ended = clamp(ms, 0, max(0, p.duration - 200)), 0, false, false
-	cmd := audio.ff("-ss", fmt.tprintf("%.3f", f64(p.from) / 1000), "-i", audio.local(p.path), "-map", "0:a:0", "-ac", "2", "-ar", fmt.tprint(PLAY_RATE), "-f", "s16le", "pipe:1")
-	defer delete(cmd)
+	cmd: [dynamic]string
+	{
+		context.allocator = context.temp_allocator
+		cmd = audio.ff("-ss", fmt.tprintf("%.3f", f64(p.from) / 1000), "-i", audio.local(p.path), "-map", "0:a:0", "-ac", "2", "-ar", fmt.tprint(PLAY_RATE), "-f", "s16le", "pipe:1")
+	}
 	r: ^os.File
 	err: os.Error
 	p.process, r, err = run.reading(cmd[:])
 	if err != nil {
-		p.file = ""
+		player_stop()
 		message("Could not play this file", "FFmpeg could not be started.")
 		return
 	}
 	p.pipe = r
 	p.thread = thread.create_and_start_with_data(p, proc(d: rawptr) {
+		defer run.leave()
 		p := (^Player)(d)
 		buf: [19200]u8 // a tenth of a second
 		for !sync.atomic_load(&p.stop) {
@@ -95,7 +99,7 @@ halt :: proc() {
 		_ = os.process_kill(p.process)
 		thread.join(p.thread)
 		thread.destroy(p.thread)
-		_, _ = os.process_wait(p.process)
+		_ = run.wait(p.process)
 		os.close(p.pipe)
 		p.thread = nil
 	}
@@ -107,7 +111,12 @@ halt :: proc() {
 
 player_stop :: proc() {
 	halt()
-	player.file = ""
+	p := player
+	if p.stream != nil do sdl.DestroyAudioStream(p.stream) // lets go of the loudspeaker
+	delete(p.file)
+	delete(p.path)
+	delete(p.name)
+	p.stream, p.file, p.path, p.name = nil, "", "", ""
 }
 
 playing :: proc() -> bool {return player.file != "" && !player.paused}

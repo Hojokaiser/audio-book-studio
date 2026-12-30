@@ -334,10 +334,10 @@ files_foot :: proc(r: ^kit.Rect) {
 begin_steps :: proc(news: []string) {
 	close_export()
 	if !app.steps do clear(&app.news)
-	for n in news do append(&app.news, strings.clone(n))
+	for n in news do append(&app.news, model.kept(n))
 	app.steps, app.page = true, .Files
 	if len(app.p.books) > 1 do for n in news { // only what needs a look is open
-		if converted_in(n) == 0 do app.shut[strings.clone(n)] = true
+		if converted_in(n) == 0 do app.shut[model.kept(n)] = true
 		else do delete_key(&app.shut, n)
 	}
 	if len(news) > 0 && len(news) < len(app.p.books) do app.reveal = strings.clone(news[0])

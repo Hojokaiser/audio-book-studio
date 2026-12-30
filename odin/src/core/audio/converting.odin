@@ -113,6 +113,7 @@ convert_odd :: proc(p: ^model.Project, pl: Plan, tmp: string, pr: run.Progress) 
 	o.made, o.errs, o.ms = make([]string, n), make([]Err, n), make([]int, n)
 	ts := make([]^thread.Thread, min(n, limit()))
 	for &t in ts do t = thread.create_and_start_with_data(&o, proc(d: rawptr) {
+		defer run.leave()
 		o := (^Odd)(d)
 		for sync.atomic_load(&o.stop) == 0 {
 			k := sync.atomic_add(&o.next, 1)

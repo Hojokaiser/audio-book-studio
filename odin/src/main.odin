@@ -90,9 +90,10 @@ side_shown :: proc() -> bool {
 }
 
 app_frame :: proc() {
+	run_later()
 	poll_dialog()
 	poll_jobs()
-	if leaving && !exporting() {
+	if leaving && !exporting() && !stop_work() {
 		leaving = false
 		quit()
 	}
@@ -162,10 +163,15 @@ app_frame :: proc() {
 }
 
 @(private = "file")
-leaving: bool // as soon as the export has stopped
+leaving: bool // as soon as the export or other work has stopped
 
-@(private = "file")
+// The user wants to close the window.
 quit :: proc() {
+	if stop_work() {
+		leaving = true
+		return
+	}
+	if !make_way() do return
 	if exporting() {
 		@(static) b := []string{"Keep exporting", "Stop and quit"}
 		ask({"Still exporting", "The books that are not finished will be missing.", b, 1, proc(i: int) {
@@ -175,7 +181,6 @@ quit :: proc() {
 		}})
 		return
 	}
-	if len(app.modals) > 0 do return
 	guard(proc() {app.quit = true})
 }
 
@@ -223,6 +228,7 @@ run_app :: proc(args: []string, version: string) -> bool {
 		}
 	}
 	_ = sdl.SetAppMetadata(NAME, strings.clone_to_cstring(version), APP_ID)
+	_ = sdl.SetHint(sdl.HINT_QUIT_ON_LAST_WINDOW_CLOSE, "0") // so a quit is never the user's click, but the system's wish
 	if !sdl.Init({.VIDEO, .AUDIO}) && !sdl.Init({.VIDEO}) || !kit.open(NAME, 1280, 800, script != "") {
 		_ = sdl.ShowSimpleMessageBox({.ERROR}, NAME, sdl.GetError(), nil)
 		os.exit(1)
@@ -233,7 +239,7 @@ run_app :: proc(args: []string, version: string) -> bool {
 		run_changed(script != "")
 		return false
 	}
-	app.p = model.empty()
+	use_project(model.empty(), new_memory())
 	changed(false)
 	if len(files) > 0 do load(files[:])
 	if os.get_env("ABS_WENT_BACK", context.temp_allocator) != "" do message("An update was taken back", "The program did not start with the new parts, so it uses the ones it came with. Your projects are not affected.")
@@ -259,7 +265,8 @@ run_app :: proc(args: []string, version: string) -> bool {
 		got := wait == 0 ? sdl.PollEvent(&e) : wait < 0 ? sdl.WaitEvent(&e) : sdl.WaitEventTimeout(&e, wait)
 		for got {
 			#partial switch e.type {
-			case .QUIT, .WINDOW_CLOSE_REQUESTED: quit()
+			case .WINDOW_CLOSE_REQUESTED: quit()
+			case .QUIT: app.quit = true // logging out, or ended from outside: no time for questions
 			case .DROP_FILE: append(&dropped, strings.clone(string(e.drop.data)))
 			case .DROP_COMPLETE:
 				if len(dropped) > 0 && len(app.modals) == 0 {
@@ -267,6 +274,7 @@ run_app :: proc(args: []string, version: string) -> bool {
 					for d in dropped do if os.is_directory(d) do folder = true
 					load(dropped[:], folder && len(app.p.files) > 0, folder ? "" : scope("")) // loose files join the chosen book
 				}
+				for d in dropped do delete(d)
 				clear(&dropped)
 			case: kit.feed(&e)
 			}
@@ -284,7 +292,10 @@ run_app :: proc(args: []string, version: string) -> bool {
 		kit.show()
 		free_all(context.temp_allocator)
 	}
+	_ = sdl.HideWindow(kit.ui.window) // gone at once, even if work has to be tidied up
 	player_stop()
+	stop_export()
+	end_jobs()
 	sdl.DestroyWindow(kit.ui.window)
 	sdl.Quit()
 	if app.again do _ = os.set_env("ABS_OPEN", app.path)

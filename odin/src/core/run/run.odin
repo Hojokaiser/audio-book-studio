@@ -39,9 +39,33 @@ last_line :: proc(text: string) -> string {
 
 // Run to the end and keep what it prints.
 capture :: proc(cmd: []string, allocator := context.allocator) -> (out, errors: string, code: int, err: Err) {
-	state, a, b, e := os.process_exec({command = cmd}, allocator)
-	if e != nil && !state.exited do return "", "", -1, fmt.aprintf("%s could not be started.", os.base(cmd[0]))
-	return string(a), string(b), state.exit_code, ""
+	from, to: [2]^os.File
+	sync.mutex_lock(&starting)
+	e: os.Error
+	for i in 0 ..< 2 do if e == nil {
+		from[i], to[i], e = os.pipe()
+		keep(from[i])
+	}
+	p: os.Process
+	if e == nil do p, e = launch({command = cmd, stdout = to[0], stderr = to[1]})
+	for f in to do if f != nil do os.close(f)
+	sync.mutex_unlock(&starting)
+	defer for f in from do if f != nil do os.close(f)
+	if e != nil do return "", "", -1, fmt.aprintf("%s could not be started.", os.base(cmd[0]))
+	said: [2][dynamic]u8
+	for &s in said do s.allocator = allocator
+	open, buf := [2]bool{true, true}, [16384]u8{}
+	for open[0] || open[1] {
+		rest(from, open) // os.process_exec would ask again and again without a pause
+		for f, i in from do if open[i] {
+			has, gone := os.pipe_has_data(f)
+			if !has && gone == nil do continue
+			n, bad := os.read(f, buf[:])
+			append(&said[i], ..buf[:max(n, 0)])
+			if bad != nil || n <= 0 do open[i] = false
+		}
+	}
+	return string(said[0][:]), string(said[1][:]), wait(p), ""
 }
 
 // A program whose output is read or whose input is written, piece by piece.
@@ -63,7 +87,7 @@ reading :: proc(cmd: []string, errors := false) -> (p: os.Process, from: ^os.Fil
 	w: ^os.File
 	from, w = os.pipe() or_return
 	keep(from)
-	p, err = os.process_start(errors ? {command = cmd, stderr = w} : {command = cmd, stdout = w})
+	p, err = launch(errors ? {command = cmd, stderr = w} : {command = cmd, stdout = w})
 	os.close(w)
 	if err != nil {
 		os.close(from)
@@ -85,7 +109,7 @@ start :: proc(cmd: []string, tmp: string, input := false, output := false) -> (c
 	keep(c.input)
 	keep(c.output)
 	desc.stdin, desc.stdout = in_read, out_write
-	c.process, e = os.process_start(desc)
+	c.process, e = launch(desc)
 	if in_read != nil do os.close(in_read)
 	if out_write != nil do os.close(out_write)
 	sync.mutex_unlock(&starting)
@@ -103,9 +127,7 @@ finish :: proc(c: ^Child, kill := false) -> Err {
 	c.input, c.output = nil, nil
 	bad: Err
 	if c.process.handle != 0 || c.process.pid != 0 {
-		if kill do _ = os.process_kill(c.process)
-		state, _ := os.process_wait(c.process)
-		if !kill && state.exit_code != 0 {
+		if code := wait(c.process, kill); !kill && code != 0 {
 			d, _ := os.read_entire_file(c.name, context.temp_allocator)
 			bad = strings.clone(last_line(string(d)))
 		}
@@ -125,6 +147,7 @@ watch :: proc(cmd: []string, tmp: string, p: Progress, fraction: f64, text: stri
 		state, _ := os.process_wait(c.process, 100 * time.Millisecond)
 		if state.exited {
 			d, _ := os.read_entire_file(c.name, context.temp_allocator)
+			ended(c.process)
 			c.process = {}
 			finish(&c)
 			return state.exit_code == 0 ? "" : strings.clone(last_line(string(d)))
